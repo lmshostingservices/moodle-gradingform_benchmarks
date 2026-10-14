@@ -38,6 +38,11 @@ $manager = get_grading_manager($areaid);
 list($context, $course, $cm) = get_context_info_array($manager->get_context()->id);
 
 require_login($course, true, $cm);
+// Graders can always preview; students only through the "view results" capability (and the
+// "allow students to preview" option checked below).
+if (!has_capability('moodle/grade:managegradingforms', $context)) {
+    require_capability('gradingform/benchmarks:viewresults', $context);
+}
 
 $controller = $manager->get_controller('benchmarks');
 $options = $controller->get_options();

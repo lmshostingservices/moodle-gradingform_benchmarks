@@ -133,8 +133,11 @@ class observer {
         // Idempotency: if a later attempt already exists (e.g. zero grade saved
         // twice), do nothing — the new attempt was already created on the first
         // save.
-        $latest = $DB->get_field('assign_submission', 'MAX(attemptnumber)',
-            ['assignment' => $instance->id, 'userid' => $studentid]);
+        $latest = $DB->get_field(
+            'assign_submission',
+            'MAX(attemptnumber)',
+            ['assignment' => $instance->id, 'userid' => $studentid]
+        );
         if ($latest !== false && (int)$latest > (int)$submission->attemptnumber) {
             return;
         }

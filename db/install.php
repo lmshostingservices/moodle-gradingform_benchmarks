@@ -33,7 +33,7 @@ function xmldb_gradingform_benchmarks_install() {
     $dbman = $DB->get_manager();
 
     // -------------------------------------------------------------------------
-    // gradingbench_grp — one row per benchmark group (criterion set)
+    // Table gradingbench_grp — one row per benchmark group (criterion set)
     // -------------------------------------------------------------------------
     if (!$dbman->table_exists('gradingbench_grp')) {
         $table = new xmldb_table('gradingbench_grp');
@@ -47,7 +47,7 @@ function xmldb_gradingform_benchmarks_install() {
     }
 
     // -------------------------------------------------------------------------
-    // gradingbench_items — one row per benchmark criterion (item)
+    // Table gradingbench_items — one row per benchmark criterion (item)
     // -------------------------------------------------------------------------
     if (!$dbman->table_exists('gradingbench_items')) {
         $table = new xmldb_table('gradingbench_items');
@@ -62,7 +62,7 @@ function xmldb_gradingform_benchmarks_install() {
     }
 
     // -------------------------------------------------------------------------
-    // gradingbench_fills — stores each rater's checked/remark per item
+    // Table gradingbench_fills — stores each rater's checked/remark per item
     // -------------------------------------------------------------------------
     if (!$dbman->table_exists('gradingbench_fills')) {
         $table = new xmldb_table('gradingbench_fills');

@@ -58,8 +58,11 @@ class backup_gradingform_benchmarks_plugin extends backup_gradingform_plugin {
 
         $items = new backup_nested_element('benchmarks_items');
 
-        $item = new backup_nested_element('benchmarks_item', array('id'), array('sortorder',
-                'score', 'definition', 'definitionformat'));
+        $item = new backup_nested_element(
+            'benchmarks_item',
+            ['id'],
+            ['sortorder', 'score', 'definition', 'definitionformat']
+        );
 
         // Build elements hierarchy
         $pluginwrapper->add_child($groups);
@@ -69,11 +72,15 @@ class backup_gradingform_benchmarks_plugin extends backup_gradingform_plugin {
 
         // Set sources to populate the data
 
-        $group->set_source_table('gradingbench_grp',
-            array('definitionid' => backup::VAR_PARENTID));
+        $group->set_source_table(
+            'gradingbench_grp',
+            array('definitionid' => backup::VAR_PARENTID)
+        );
 
-        $item->set_source_table('gradingbench_items',
-            array('groupid' => backup::VAR_PARENTID));
+        $item->set_source_table(
+            'gradingbench_items',
+            array('groupid' => backup::VAR_PARENTID)
+        );
 
         return $plugin;
     }
@@ -107,8 +114,10 @@ class backup_gradingform_benchmarks_plugin extends backup_gradingform_plugin {
 
         // Set sources to populate the data
 
-        $filling->set_source_table('gradingbench_fills',
-            array('instanceid' => backup::VAR_PARENTID));
+        $filling->set_source_table(
+            'gradingbench_fills',
+            array('instanceid' => backup::VAR_PARENTID)
+        );
 
         return $plugin;
     }

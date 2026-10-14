@@ -30,7 +30,7 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot.'/grade/grading/form/lib.php');
 
-/** benchmarks: Used to compare our gradeitem_type against. */
+/** Benchmarks: Used to compare our gradeitem_type against. */
 const BENCHMARKS = 'benchmarks';
 
 
@@ -39,21 +39,21 @@ const BENCHMARKS = 'benchmarks';
  */
 class gradingform_benchmarks_controller extends gradingform_controller {
     // Modes of displaying the checklist (used in gradingform_benchmarks_renderer)
-    /** checklist display mode: For editing (moderator or teacher creates a checklist) */
+    /** Checklist display mode: For editing (moderator or teacher creates a checklist) */
     const DISPLAY_EDIT_FULL     = 1;
-    /** checklist display mode: Preview the checklist design with hidden fields */
+    /** Checklist display mode: Preview the checklist design with hidden fields */
     const DISPLAY_EDIT_FROZEN   = 2;
-    /** checklist display mode: Preview the checklist design (for person with manage permission) */
+    /** Checklist display mode: Preview the checklist design (for person with manage permission) */
     const DISPLAY_PREVIEW       = 3;
-    /** checklist display mode: Preview the checklist (for people being graded) */
+    /** Checklist display mode: Preview the checklist (for people being graded) */
     const DISPLAY_PREVIEW_GRADED= 8;
-    /** checklist display mode: For evaluation, enabled (teacher grades a student) */
+    /** Checklist display mode: For evaluation, enabled (teacher grades a student) */
     const DISPLAY_EVAL          = 4;
-    /** checklist display mode: For evaluation, with hidden fields */
+    /** Checklist display mode: For evaluation, with hidden fields */
     const DISPLAY_EVAL_FROZEN   = 5;
-    /** checklist display mode: Teacher reviews filled checklist */
+    /** Checklist display mode: Teacher reviews filled checklist */
     const DISPLAY_REVIEW        = 6;
-    /** checklist display mode: Display filled checklist (i.e. students see their grades) */
+    /** Checklist display mode: Display filled checklist (i.e. students see their grades) */
     const DISPLAY_VIEW          = 7;
 
     /**
@@ -98,17 +98,17 @@ class gradingform_benchmarks_controller extends gradingform_controller {
     protected function delete_plugin_definition() {
         global $DB;
 
-        // get the list of instances
+        // Get the list of instances
         $instances = array_keys($DB->get_records('grading_instances', array('definitionid' => $this->definition->id), '', 'id'));
-        // delete all fillings
+        // Delete all fillings
         $DB->delete_records_list('gradingbench_fills', 'instanceid', $instances);
-        // delete instances
+        // Delete instances
         $DB->delete_records_list('grading_instances', 'id', $instances);
-        // get the list of groups records
+        // Get the list of groups records
         $groups = array_keys($DB->get_records('gradingbench_grp', array('definitionid' => $this->definition->id), '', 'id'));
-        // delete checklist items items
+        // Delete checklist items items
         $DB->delete_records_list('gradingbench_items', 'groupid', $groups);
-        // delete groups
+        // Delete groups
         $DB->delete_records_list('gradingbench_grp', 'id', $groups);
     }
 
@@ -154,9 +154,14 @@ class gradingform_benchmarks_controller extends gradingform_controller {
      * @param navigation_node $node {@link navigation_node}
      */
     public function extend_settings_navigation(settings_navigation $settingsnav, navigation_node $node=null) {
-        $node->add(get_string('definechecklist', 'gradingform_benchmarks'),
-            $this->get_editor_url(), settings_navigation::TYPE_CUSTOM,
-            null, null, new pix_icon('icon', '', 'gradingform_benchmarks'));
+        $node->add(
+            get_string('definechecklist', 'gradingform_benchmarks'),
+            $this->get_editor_url(),
+            settings_navigation::TYPE_CUSTOM,
+            null,
+            null,
+            new pix_icon('icon', '', 'gradingform_benchmarks')
+        );
     }
 
     /**
@@ -170,13 +175,15 @@ class gradingform_benchmarks_controller extends gradingform_controller {
      */
     public function extend_navigation(global_navigation $navigation, navigation_node $node=null) {
         if (has_capability('moodle/grade:managegradingforms', $this->get_context())) {
-            // no need for preview if user can manage forms, he will have link to manage.php in settings instead
+            // No need for preview if user can manage forms, he will have link to manage.php in settings instead
             return;
         }
         if ($this->is_form_defined() && ($options = $this->get_options()) && !empty($options['alwaysshowdefinition'])) {
-            $node->add(get_string('gradingof', 'gradingform_benchmarks', get_grading_manager($this->get_areaid())->get_area_title()),
+            $node->add(
+                get_string('gradingof', 'gradingform_benchmarks', get_grading_manager($this->get_areaid())->get_area_title()),
                 new moodle_url('/grade/grading/form/'.$this->get_method_name().'/preview.php', array('areaid' => $this->get_areaid())),
-                settings_navigation::TYPE_CUSTOM);
+                settings_navigation::TYPE_CUSTOM
+            );
         }
     }
 
@@ -213,13 +220,13 @@ class gradingform_benchmarks_controller extends gradingform_controller {
     public function update_or_check_checklist(stdClass $newdefinition, $usermodified = null, $doupdate = false) {
         global $DB;
 
-        // firstly update the common definition data in the {grading_definition} table
+        // Firstly update the common definition data in the {grading_definition} table
         if ($this->definition === false) {
             if (!$doupdate) {
-                // if we create the new definition there is no such thing as re-grading anyway
+                // If we create the new definition there is no such thing as re-grading anyway
                 return 5;
             }
-            // if definition does not exist yet, create a blank one
+            // If definition does not exist yet, create a blank one
             // (we need id to save files embedded in description)
             parent::update_definition(new stdClass(), $usermodified);
             parent::load_definition();
@@ -229,31 +236,38 @@ class gradingform_benchmarks_controller extends gradingform_controller {
         }
         $newdefinition->options = json_encode($newdefinition->checklist['options']);
         $editoroptions = self::description_form_field_options($this->get_context());
-        $newdefinition = file_postupdate_standard_editor($newdefinition, 'description', $editoroptions, $this->get_context(),
-            'grading', 'description', $this->definition->id);
+        $newdefinition = file_postupdate_standard_editor(
+            $newdefinition,
+            'description',
+            $editoroptions,
+            $this->get_context(),
+            'grading',
+            'description',
+            $this->definition->id
+        );
 
-        // reload the definition from the database
+        // Reload the definition from the database
         $currentdefinition = $this->get_definition(true);
 
-        // update checklist data
+        // Update checklist data
         $haschanges = array();
         if (empty($newdefinition->checklist['groups'])) {
             $newgroups = array();
         } else {
-            $newgroups = $newdefinition->checklist['groups']; // new ones to be saved
+            $newgroups = $newdefinition->checklist['groups']; // New ones to be saved.
         }
         $currentgroups = $currentdefinition->checklist_groups;
         $groupsfields = array('sortorder', 'description');
         $itemfields = array('score', 'sortorder', 'definition');
         foreach ($newgroups as $id => $group) {
-            // get list of submitted items
+            // Get list of submitted items
             $itemsdata = array();
             if (array_key_exists('items', $group)) {
                 $itemsdata = $group['items'];
             }
             $groupmaxscore = null;
             if (preg_match('/^NEWID\d+$/', $id)) {
-                // insert group into DB
+                // Insert group into DB
                 $data = array('definitionid' => $this->definition->id);
                 foreach ($groupsfields as $key) {
                     if (array_key_exists($key, $group)) {
@@ -268,7 +282,7 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                 }
                 $haschanges[5] = true;
             } else {
-                // update group in DB
+                // Update group in DB
                 $data = array();
                 foreach ($groupsfields as $key) {
                     if (array_key_exists($key, $group) && $key == 'description') {
@@ -279,16 +293,16 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                     }
                 }
                 if (!empty($data)) {
-                    // update only if something is changed
+                    // Update only if something is changed
                     $data['id'] = $id;
                     if ($doupdate) {
                         $DB->update_record('gradingbench_grp', $data);
                     }
                     $haschanges[1] = true;
                 }
-                // remove deleted items from DB and calculate the maximum score for this groups
+                // Remove deleted items from DB and calculate the maximum score for this groups
                 foreach ($currentgroups[$id]['items'] as $itemid => $currentitem) {
-                    // group max score is all sum of all items (all items checked)
+                    // Group max score is all sum of all items (all items checked)
                     $groupmaxscore += $currentitem['score'];
 
                     if (!array_key_exists($itemid, $itemsdata)) {
@@ -308,7 +322,7 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                     }
                 }
                 if (preg_match('/^NEWID\d+$/', $itemid)) {
-                    // insert item into DB
+                    // Insert item into DB
                     $data = array('groupid' => $id);
                     foreach ($itemfields as $key) {
                         if (array_key_exists($key, $item)) {
@@ -322,11 +336,11 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                         $itemid = $DB->insert_record('gradingbench_items', $data);
                     }
 
-                    // additional item means that maximum group score will change
+                    // Additional item means that maximum group score will change
                     $haschanges[3] = true;
 
                 } else {
-                    // update item in DB
+                    // Update item in DB
                     $data = array();
                     foreach ($itemfields as $key) {
                         if (array_key_exists($key, $item) && $key == 'definition') {
@@ -337,7 +351,7 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                         }
                     }
                     if (!empty($data)) {
-                        // update only if something is changed
+                        // Update only if something is changed
                         $data['id'] = $itemid;
                         if ($doupdate) {
                             $DB->update_record('gradingbench_items', $data);
@@ -350,7 +364,7 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                 }
             }
         }
-        // remove deleted groups from DB
+        // Remove deleted groups from DB
         foreach (array_keys($currentgroups) as $id) {
             if (!array_key_exists($id, $newgroups)) {
                 if ($doupdate) {
@@ -375,7 +389,7 @@ class gradingform_benchmarks_controller extends gradingform_controller {
             parent::update_definition($newdefinition, $usermodified);
             $this->load_definition();
         }
-        // return the maximum level of changes
+        // Return the maximum level of changes
         $changelevels = array_keys($haschanges);
         sort($changelevels);
         return array_pop($changelevels);
@@ -397,8 +411,15 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                 $properties->$key = $definition->$key;
             }
             $options = self::description_form_field_options($this->get_context());
-            $properties = file_prepare_standard_editor($properties, 'description', $options, $this->get_context(),
-                'grading', 'description', $definition->id);
+            $properties = file_prepare_standard_editor(
+                $properties,
+                'description',
+                $options,
+                $this->get_context(),
+                'grading',
+                'description',
+                $definition->id
+            );
         }
         $properties->checklist = array('groups' => array(), 'options' => $this->get_options());
         if (!empty($definition->checklist_groups)) {
@@ -456,8 +477,15 @@ class gradingform_benchmarks_controller extends gradingform_controller {
         $context = $this->get_context();
 
         $options = self::description_form_field_options($this->get_context());
-        $description = file_rewrite_pluginfile_urls($this->definition->description, 'pluginfile.php', $context->id,
-            'grading', 'description', $this->definition->id, $options);
+        $description = file_rewrite_pluginfile_urls(
+            $this->definition->description,
+            'pluginfile.php',
+            $context->id,
+            'grading',
+            'description',
+            $this->definition->id,
+            $options
+        );
 
         $formatoptions = array(
             'noclean' => false,
@@ -474,8 +502,10 @@ class gradingform_benchmarks_controller extends gradingform_controller {
     public function mark_for_regrade() {
         global $DB;
         if ($this->has_active_instances()) {
-            $conditions = array('definitionid'  => $this->definition->id,
-                'status'  => gradingform_instance::INSTANCE_STATUS_ACTIVE);
+            $conditions = [
+                'definitionid' => $this->definition->id,
+                'status' => gradingform_instance::INSTANCE_STATUS_ACTIVE,
+            ];
             $DB->set_field('grading_instances', 'status', gradingform_instance::INSTANCE_STATUS_NEEDUPDATE, $conditions);
         }
     }
@@ -500,7 +530,7 @@ class gradingform_benchmarks_controller extends gradingform_controller {
         $rs = $DB->get_recordset_sql($sql, $params);
         $this->definition = false;
         foreach ($rs as $record) {
-            // pick the common definition data
+            // Pick the common definition data
             if ($this->definition === false) {
                 $this->definition = new stdClass();
                 foreach (array('id', 'name', 'description', 'descriptionformat', 'status', 'copiedfromid',
@@ -509,14 +539,14 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                 }
                 $this->definition->checklist_groups = array();
             }
-            // pick the groups data
+            // Pick the groups data
             if (!empty($record->clgid) && empty($this->definition->checklist_groups[$record->clgid])) {
                 foreach (array('id', 'sortorder', 'description') as $fieldname) {
                     $this->definition->checklist_groups[$record->clgid][$fieldname] = $record->{'clg'.$fieldname};
                 }
                 $this->definition->checklist_groups[$record->clgid]['items'] = array();
             }
-            // pick the items data
+            // Pick the items data
             if (!empty($record->cliid)) {
                 foreach (array('id', 'score', 'sortorder', 'definition') as $fieldname) {
                     $value = $record->{'cli'.$fieldname};
@@ -591,11 +621,11 @@ class gradingform_benchmarks_controller extends gradingform_controller {
         $subsql = array();
         $params = array();
 
-        // search in checklist group description
+        // Search in checklist group description
         $subsql[] = $DB->sql_like('clg.description', '?', false, false);
         $params[] = '%'.$DB->sql_like_escape($token).'%';
 
-        // search in checklist item definition
+        // Search in checklist item definition
         $subsql[] = $DB->sql_like('cli.definition', '?', false, false);
         $params[] = '%'.$DB->sql_like_escape($token).'%';
 
@@ -721,9 +751,14 @@ class gradingform_benchmarks_instance extends gradingform_instance {
         $currentgrade = $this->get_checklist_filling();
         foreach ($currentgrade['groups'] as $groupid => $group) {
             foreach ($group['items'] as $record) {
-                $params = array('instanceid' => $instanceid, 'groupid' => $groupid,
-                        'itemid' => $record['itemid'], 'checked' => $record['checked'], 'remark' => $record['remark'],
-                        'remarkformat' => $record['remarkformat']);
+                $params = [
+                    'instanceid' => $instanceid,
+                    'groupid' => $groupid,
+                    'itemid' => $record['itemid'],
+                    'checked' => $record['checked'],
+                    'remark' => $record['remark'],
+                    'remarkformat' => $record['remarkformat'],
+                ];
                 $DB->insert_record('gradingbench_fills', $params);
             }
         }
@@ -767,13 +802,18 @@ class gradingform_benchmarks_instance extends gradingform_instance {
 
         foreach ($data['groups'] as $groupid => $group) {
             foreach($group['items'] as $itemid => $record) {
-                //handle deletions later
+                // Handle deletions later
                 if (empty($record['remark']) && empty($record['id'])) {
                     continue;
                 }
                 if (!array_key_exists($groupid, $currentgrade['groups']) || !array_key_exists($itemid, $currentgrade['groups'][$groupid]['items'])) {
-                    $newrecord = array('instanceid' => $this->get_id(), 'groupid' => $groupid,
-                        'itemid' => $itemid, 'checked' => !empty($record['id']), 'remarkformat' => FORMAT_MOODLE);
+                    $newrecord = [
+                        'instanceid' => $this->get_id(),
+                        'groupid' => $groupid,
+                        'itemid' => $itemid,
+                        'checked' => !empty($record['id']),
+                        'remarkformat' => FORMAT_MOODLE,
+                    ];
                     if (isset($record['remark'])) {
                         $newrecord['remark'] = clean_param($record['remark'], PARAM_TEXT);
                     }
@@ -801,10 +841,10 @@ class gradingform_benchmarks_instance extends gradingform_instance {
             }
         }
 
-        // take care of unchecked items / deleted comments
+        // Take care of unchecked items / deleted comments
         foreach ($currentgrade['groups'] as $groupid => $group) {
             foreach($group['items'] as $itemid => $record) {
-                // if the 'id' and 'remark' elements are empty then it is not checked and there is no comment
+                // If the 'id' and 'remark' elements are empty then it is not checked and there is no comment
                 if (empty($data['groups'][$groupid]['items'][$itemid]['id']) && empty($data['groups'][$groupid]['items'][$itemid]['remark'])) {
                     $DB->delete_records('gradingbench_fills', array('id' => $record['id']));
                 }
@@ -836,7 +876,7 @@ class gradingform_benchmarks_instance extends gradingform_instance {
         $curscore = 0;
         foreach ($grade['groups'] as $groupid => $group) {
             foreach ($group['items'] as $itemid => $record) {
-                // itemid of 0 means a group remark, not used for scoring; also make sure it is checked
+                // Itemid of 0 means a group remark, not used for scoring; also make sure it is checked
                 if (!empty($itemid) && !empty($record['checked'])) {
                     $curscore += $this->get_controller()->get_definition()->checklist_groups[$groupid]['items'][$record['itemid']]['score'];
                 }
@@ -887,7 +927,7 @@ class gradingform_benchmarks_instance extends gradingform_instance {
             $curfilling = $currentinstance->get_checklist_filling();
             foreach ($curfilling['groups'] as $groupid => $group) {
                 foreach ($group['items'] as $itemid => $item)
-                    // the saved checked status
+                    // The saved checked status
                     $value['groups'][$groupid]['items'][$itemid]['savedchecked'] = !empty($item['checked']);
                     $newremark = null;
                     $newchecked = null;

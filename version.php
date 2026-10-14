@@ -33,14 +33,14 @@ defined('MOODLE_INTERNAL') || die();
 $plugin->component = 'gradingform_benchmarks';
 
 // Version above official plugin to prevent Moodle "updates".
-$plugin->version   = 2026082901;   // 2026-07-17, v1.2.34
+$plugin->version   = 2026101402;   // 2026-10-14, v1.2.42.
 
-// Minimum Moodle version required (4.0+).
-$plugin->requires  = 2022041900;
+// Minimum Moodle version required: 4.2 (the grading panel web services use the core_external API).
+$plugin->requires  = 2023042400;
 
-// Moodle 4.0 - 5.x supported.
-$plugin->supported = [400, 500];
+// Tested on Moodle 4.4 - 5.3.
+$plugin->supported = [402, 503];
 
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.2.39'; // RELEASE RECOVERY: Republished the reviewed authoritative source under a new immutable tag because the historical tag contained a different source tree. No functional changes.
+$plugin->release   = '1.2.42';
 

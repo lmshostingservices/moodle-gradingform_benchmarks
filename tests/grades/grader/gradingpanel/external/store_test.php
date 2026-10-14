@@ -126,9 +126,13 @@ class store_test extends advanced_testcase {
         $grade = $gradeitem->get_grade_for_user($student, $teacher);
         $instance = $gradeitem->get_advanced_grading_instance($teacher, $grade);
 
-        $submissiondata = $checklistgenerator->get_test_form_data($controller, (int) $student->id,
-            1, 'This is the first comment',
-            1, 'This is the second comment'
+        $submissiondata = $checklistgenerator->get_test_form_data(
+            $controller,
+            (int) $student->id,
+            1,
+            'This is the first comment',
+            1,
+            'This is the second comment'
         );
 
         $formdata = http_build_query((object) [

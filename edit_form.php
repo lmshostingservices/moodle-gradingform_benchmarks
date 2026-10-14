@@ -48,23 +48,23 @@ class gradingform_benchmarks_editchecklist extends moodleform {
         $form->addElement('hidden', 'returnurl');
         $form->setType('returnurl', PARAM_LOCALURL);
 
-        // name
+        // Name
         $form->addElement('text', 'name', get_string('name', 'gradingform_benchmarks'), array('size'=>52));
         $form->addRule('name', get_string('required'), 'required');
         $form->setType('name', PARAM_TEXT);
 
-        // description
+        // Description
         $options = gradingform_benchmarks_controller::description_form_field_options($this->_customdata['context']);
         $form->addElement('editor', 'description_editor', get_string('description', 'gradingform_benchmarks'), null, $options);
         $form->setType('description_editor', PARAM_RAW); // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
 
-        // checklist completion status
+        // Checklist completion status
         $choices = array();
         $choices[gradingform_controller::DEFINITION_STATUS_DRAFT]    = html_writer::tag('span', get_string('statusdraft', 'core_grading'), array('class' => 'status draft'));
         $choices[gradingform_controller::DEFINITION_STATUS_READY]    = html_writer::tag('span', get_string('statusready', 'core_grading'), array('class' => 'status ready'));
         $form->addElement('select', 'status', get_string('checkliststatus', 'gradingform_benchmarks'), $choices)->freeze();
 
-        // checklist editor
+        // Checklist editor
         $element = $form->addElement('checklisteditor', 'checklist', get_string('checklist', 'gradingform_benchmarks'));
         $form->setType('checklist', PARAM_RAW); // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
         //$element->freeze(); // TODO freeze checklist editor if needed
@@ -115,14 +115,13 @@ class gradingform_benchmarks_editchecklist extends moodleform {
      */
     public function validation($data, $files) {
         $err = parent::validation($data, $files);
-        $err = array();
         $form = $this->_form;
         $checklistel = $form->getElement('checklist');
         if ($checklistel->non_js_button_pressed($data['checklist'])) {
-            // if JS is disabled and button such as 'Add group' is pressed - prevent from submit
+            // If JS is disabled and button such as 'Add group' is pressed - prevent from submit
             $err['checklistdummy'] = 1;
         } else if (isset($data['editchecklist'])) {
-            // continue editing
+            // Continue editing
             $err['checklistdummy'] = 1;
         } else if (isset($data['savechecklist']) && $data['savechecklist']) {
             // If user attempts to make checklist active - it needs to be validated
@@ -160,24 +159,24 @@ class gradingform_benchmarks_editchecklist extends moodleform {
     public function need_confirm_regrading($controller) {
         $data = $this->get_data();
         if (isset($data->checklist['regrade'])) {
-            // we have already displayed the confirmation on the previous step
+            // We have already displayed the confirmation on the previous step
             return false;
         }
         if (!isset($data->savechecklist) || !$data->savechecklist) {
-            // we only need confirmation when button 'Save checklist' is pressed
+            // We only need confirmation when button 'Save checklist' is pressed
             return false;
         }
         if (!$controller->has_active_instances()) {
-            // nothing to re-grade, confirmation not needed
+            // Nothing to re-grade, confirmation not needed
             return false;
         }
         $changelevel = $controller->update_or_check_checklist($data);
         if ($changelevel == 0) {
-            // no changes in the checklist, no confirmation needed
+            // No changes in the checklist, no confirmation needed
             return false;
         }
 
-        // freeze form elements and pass the values in hidden fields
+        // Freeze form elements and pass the values in hidden fields
         // TODO description_editor does not freeze the normal way!
         $form = $this->_form;
         foreach (array('checklist', 'name'/*, 'description_editor'*/) as $fieldname) {
@@ -189,7 +188,7 @@ class gradingform_benchmarks_editchecklist extends moodleform {
             }
         }
 
-        // replace button text 'savechecklist' and unfreeze 'Back to edit' button
+        // Replace button text 'savechecklist' and unfreeze 'Back to edit' button
         $this->findButton('savechecklist')->setValue(get_string('continue'));
         $el =& $this->findButton('editchecklist');
         $el->setValue(get_string('backtoediting', 'gradingform_benchmarks'));

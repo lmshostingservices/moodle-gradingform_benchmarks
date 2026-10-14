@@ -66,7 +66,7 @@ class gradingform_benchmarks_generator extends component_generator_base {
         // Fetch the controller for this context/component/area.
         $generator = \testing_util::get_data_generator();
         $gradinggenerator = $generator->get_plugin_generator('core_grading');
-        $controller = $gradinggenerator->create_instance($context, $component, $area, 'checklist');
+        $controller = $gradinggenerator->create_instance($context, $component, $area, 'benchmarks');
 
         // Generate a definition for the supplied checklist.
         $checklist = $this->get_checklist($name, $description);

@@ -62,7 +62,7 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
             $group = array('id' => '{GROUP-id}', 'description' => '{GROUP-description}', 'sortorder' => '{GROUP-sortorder}', 'class' => '{GROUP-class}');
         } else {
             foreach (array('sortorder', 'description', 'class') as $key) {
-                // set missing array elements to empty strings to avoid warnings
+                // Set missing array elements to empty strings to avoid warnings
                 if (!array_key_exists($key, $group)) {
                     $group[$key] = '';
                 }
@@ -79,10 +79,13 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
                     'id' => '{NAME}-groups-{GROUP-id}-'.$key, 'value' => $value, 'title' => $value, 'tabindex' => -1));
                 $controls .= html_writer::tag('div', $button, array('class' => $key));
             }
-            $controls .= html_writer::end_tag('div'); // .controls
+            $controls .= html_writer::end_tag('div'); // End of .controls.
             $grouptemplate .= html_writer::empty_tag('input', array('type' => 'hidden', 'name' => '{NAME}[groups][{GROUP-id}][sortorder]', 'value' => $group['sortorder']));
-            $labelfordesc = html_writer::tag('label', get_string('groupdescription', 'gradingform_benchmarks'),
-                    array('class' => 'hiddenelement', 'for' => '{NAME}-groups-{GROUP-id}-description-input'));
+            $labelfordesc = html_writer::tag(
+                'label',
+                get_string('groupdescription', 'gradingform_benchmarks'),
+                array('class' => 'hiddenelement', 'for' => '{NAME}-groups-{GROUP-id}-description-input')
+            );
             $description = $labelfordesc . html_writer::empty_tag('input', array('type' => 'text', 'id' => '{NAME}-groups-{GROUP-id}-description-input',
                     'name' => '{NAME}[groups][{GROUP-id}][description]', 'value' => $group['description']));
         } else {
@@ -118,10 +121,16 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
                 $currentremark = $gvalue['items'][0]['remark'];
             }
             if ($mode == gradingform_benchmarks_controller::DISPLAY_EVAL) {
-                $labelforremark = html_writer::tag('label', get_string('groupremark', 'gradingform_benchmarks', $group['description']),
-                        array('class' => 'hiddenelement', 'for' => '{NAME}-groups-{GROUP-id}-items-0-remark'));
-                $input = $labelforremark . html_writer::tag('textarea', htmlspecialchars($currentremark),
-                        array('id' => '{NAME}-groups-{GROUP-id}-items-0-remark', 'name' => '{NAME}[groups][{GROUP-id}][items][0][remark]', 'cols' => '10', 'rows' => '5'));
+                $labelforremark = html_writer::tag(
+                    'label',
+                    get_string('groupremark', 'gradingform_benchmarks', $group['description']),
+                    array('class' => 'hiddenelement', 'for' => '{NAME}-groups-{GROUP-id}-items-0-remark')
+                );
+                $input = $labelforremark . html_writer::tag(
+                    'textarea',
+                    htmlspecialchars($currentremark),
+                    array('id' => '{NAME}-groups-{GROUP-id}-items-0-remark', 'name' => '{NAME}[groups][{GROUP-id}][items][0][remark]', 'cols' => '10', 'rows' => '5')
+                );
                 $grouptemplate .= html_writer::tag('div', $input, array('class' => 'remark'));
             } else if ($mode == gradingform_benchmarks_controller::DISPLAY_EVAL_FROZEN) {
                 $grouptemplate .= html_writer::empty_tag('input', array('type' => 'hidden', 'name' => '{NAME}[groups][{GROUP-id}][items][0][remark]', 'value' => $currentremark));
@@ -136,7 +145,7 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
         $displaypointsrev  = $options['showitempointstudent'] && ($mode == gradingform_benchmarks_controller::DISPLAY_VIEW);
 
         if ($displaypointseval || $displaypointsrev) {
-            // tally the checked pts and total pts
+            // Tally the checked pts and total pts
             $checkedpts = 0;
             $totalpts   = 0;
             foreach ($group['items'] as $itemid => $item) {
@@ -148,10 +157,10 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
             $checkedpts = html_writer::tag('span', $checkedpts, array('class' => 'scoredpoints'));
             $totalpts   = html_writer::tag('span', $totalpts, array('class' => 'outofpoints'));
 
-            // add to the template
+            // Add to the template
             $grouptemplate .= html_writer::tag('div', get_string('grouppoints', 'gradingform_benchmarks') . ": $checkedpts/$totalpts", array('class' => 'pointstotals'));
         }
-        $grouptemplate .= html_writer::end_tag('div'); // .group
+        $grouptemplate .= html_writer::end_tag('div'); // End of .group.
 
         $grouptemplate = str_replace('{NAME}', $elementname, $grouptemplate);
         $grouptemplate = str_replace('{GROUP-id}', $group['id'], $grouptemplate);
@@ -186,7 +195,7 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
             $item = array('id' => '{ITEM-id}', 'definition' => '{ITEM-definition}', 'score' => '{ITEM-score}', 'class' => '{ITEM-class}', 'sortorder' => '{ITEM-sortorder}', 'checked' => false);
         } else {
             foreach (array('score', 'definition', 'class', 'checked') as $key) {
-                // set missing array elements to empty strings to avoid warnings
+                // Set missing array elements to empty strings to avoid warnings
                 if (!array_key_exists($key, $item)) {
                     $item[$key] = '';
                 }
@@ -199,15 +208,24 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
         $itemtemplate = html_writer::start_tag('div', $divattributes);
         $itemtemplate .= html_writer::start_tag('div', array('class' => 'item-wrapper'));
         if ($mode == gradingform_benchmarks_controller::DISPLAY_EDIT_FULL) {
-            $labelfordef = html_writer::tag('label', get_string('itemdefinition', 'gradingform_benchmarks'),
-                    array('class' => 'hiddenelement', 'for' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-definition-input'));
-            $definition = $labelfordef . html_writer::empty_tag('input', array('type' => 'text',
-                    'id' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-definition-input',
-                    'name' => '{NAME}[groups][{GROUP-id}][items][{ITEM-id}][definition]', 'value' => $item['definition'],
-                    'maxlength' => '255'));
+            $labelfordef = html_writer::tag(
+                'label',
+                get_string('itemdefinition', 'gradingform_benchmarks'),
+                array('class' => 'hiddenelement', 'for' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-definition-input')
+            );
+            $definition = $labelfordef . html_writer::empty_tag('input', [
+                'type' => 'text',
+                'id' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-definition-input',
+                'name' => '{NAME}[groups][{GROUP-id}][items][{ITEM-id}][definition]',
+                'value' => $item['definition'],
+                'maxlength' => '255',
+            ]);
 
-            $labelforscore = html_writer::tag('label', get_string('itemscore', 'gradingform_benchmarks'),
-                    array('class' => 'hiddenelement', 'for' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-score-input'));
+            $labelforscore = html_writer::tag(
+                'label',
+                get_string('itemscore', 'gradingform_benchmarks'),
+                array('class' => 'hiddenelement', 'for' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-score-input')
+            );
             $score = $labelforscore . html_writer::empty_tag('input', array('type' => 'text', 'id' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-score-input',
                     'name' => '{NAME}[groups][{GROUP-id}][items][{ITEM-id}][score]', 'size' => '3', 'value' => $item['score']));
 
@@ -222,11 +240,21 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
             $score = $item['score'];
         }
         if ($mode == gradingform_benchmarks_controller::DISPLAY_EVAL) {
-            $labelforcheckitem = html_writer::tag('label', get_string('checkitem', 'gradingform_benchmarks', $item['definition']),
-                    array('class' => 'hiddenelement', 'for' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-id-input'));
-            $input = $labelforcheckitem . html_writer::empty_tag('input', array('type' => 'checkbox',
-                    'id' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-id-input', 'name' => '{NAME}[groups][{GROUP-id}][items][{ITEM-id}][id]',
-                    'value' => $item['id']) + ($item['checked'] ? array('checked' => 'checked') : array()));
+            $labelforcheckitem = html_writer::tag(
+                'label',
+                get_string('checkitem', 'gradingform_benchmarks', $item['definition']),
+                array('class' => 'hiddenelement', 'for' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-id-input')
+            );
+            $checkboxattrs = [
+                'type' => 'checkbox',
+                'id' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-id-input',
+                'name' => '{NAME}[groups][{GROUP-id}][items][{ITEM-id}][id]',
+                'value' => $item['id'],
+            ];
+            if ($item['checked']) {
+                $checkboxattrs['checked'] = 'checked';
+            }
+            $input = $labelforcheckitem . html_writer::empty_tag('input', $checkboxattrs);
             $itemtemplate .= html_writer::tag('div', $input, array('class' => 'checkbox'));
         } else if ($mode == gradingform_benchmarks_controller::DISPLAY_REVIEW || $mode == gradingform_benchmarks_controller::DISPLAY_VIEW) {
             if (empty($item['checked'])) {
@@ -280,8 +308,11 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
                 $currentremark = $item['remark'];
             }
             if ($mode == gradingform_benchmarks_controller::DISPLAY_EVAL) {
-                $labelforremark = html_writer::tag('label', get_string('itemremark', 'gradingform_benchmarks', $item['definition']),
-                        array('class' => 'hiddenelement', 'for' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-remark-input'));
+                $labelforremark = html_writer::tag(
+                    'label',
+                    get_string('itemremark', 'gradingform_benchmarks', $item['definition']),
+                    array('class' => 'hiddenelement', 'for' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-remark-input')
+                );
                 $input = $labelforremark . html_writer::tag('textarea', htmlspecialchars($currentremark), array('id' => '{NAME}-groups-{GROUP-id}-items-{ITEM-id}-remark-input',
                         'name' => '{NAME}[groups][{GROUP-id}][items][{ITEM-id}][remark]', 'cols' => '20', 'rows' => '3'));
                 $itemtemplate .= html_writer::tag('div', $input, array('class' => 'remark'));
@@ -292,8 +323,8 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
                 $itemtemplate .= html_writer::tag('div', $feedbackstr . $currentremark, array('class' => 'remark')); // TODO maybe some prefix here like 'Teacher remark:'
             }
         }
-        $itemtemplate .= html_writer::end_tag('div'); // .item-wrapper
-        $itemtemplate .= html_writer::end_tag('div'); // .item
+        $itemtemplate .= html_writer::end_tag('div'); // End of .item-wrapper.
+        $itemtemplate .= html_writer::end_tag('div'); // End of .item.
 
         $itemtemplate = str_replace('{NAME}', $elementname, $itemtemplate);
         $itemtemplate = str_replace('{GROUP-id}', $groupid, $itemtemplate);
@@ -325,20 +356,27 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
         $classsuffix = ''; // CSS suffix for class of the main div. Depends on the mode
         switch ($mode) {
             case gradingform_benchmarks_controller::DISPLAY_EDIT_FULL:
-                $classsuffix = ' editor editable'; break;
+                $classsuffix = ' editor editable';
+                break;
             case gradingform_benchmarks_controller::DISPLAY_EDIT_FROZEN:
-                $classsuffix = ' editor frozen';  break;
+                $classsuffix = ' editor frozen';
+                break;
             case gradingform_benchmarks_controller::DISPLAY_PREVIEW:
             case gradingform_benchmarks_controller::DISPLAY_PREVIEW_GRADED:
-                $classsuffix = ' editor preview';  break;
+                $classsuffix = ' editor preview';
+                break;
             case gradingform_benchmarks_controller::DISPLAY_EVAL:
-                $classsuffix = ' evaluate editable'; break;
+                $classsuffix = ' evaluate editable';
+                break;
             case gradingform_benchmarks_controller::DISPLAY_EVAL_FROZEN:
-                $classsuffix = ' evaluate frozen';  break;
+                $classsuffix = ' evaluate frozen';
+                break;
             case gradingform_benchmarks_controller::DISPLAY_REVIEW:
-                $classsuffix = ' review';  break;
+                $classsuffix = ' review';
+                break;
             case gradingform_benchmarks_controller::DISPLAY_VIEW:
-                $classsuffix = ' view';  break;
+                $classsuffix = ' view';
+                break;
         }
 
         $checklisttemplate = html_writer::start_tag('div', array('id' => 'checklist-{NAME}', 'class' => 'clearfix gradingform_benchmarks'.$classsuffix));
@@ -374,7 +412,8 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
             $formatrow = html_writer::tag('div', $formatradios, array('class' => 'bulkbuilder-formatrow'));
 
             // ChatGPT prompt download button
-            $downloadbtn = html_writer::tag('button',
+            $downloadbtn = html_writer::tag(
+                'button',
                 get_string('bulkbuilderdownloadprompt', 'gradingform_benchmarks'),
                 array(
                     'type'              => 'button',
@@ -383,14 +422,19 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
                     'title'             => get_string('bulkbuilderdownloadprompt_title', 'gradingform_benchmarks'),
                 )
             );
-            $downloadrow = html_writer::tag('div',
-                html_writer::tag('span', get_string('bulkbuilderdownloadprompt_hint', 'gradingform_benchmarks'),
-                    array('class' => 'bulkbuilder-download-hint')) .
+            $downloadrow = html_writer::tag(
+                'div',
+                html_writer::tag(
+                    'span',
+                    get_string('bulkbuilderdownloadprompt_hint', 'gradingform_benchmarks'),
+                    array('class' => 'bulkbuilder-download-hint')
+                ) .
                 $downloadbtn,
                 array('class' => 'bulkbuilder-downloadrow')
             );
 
-            $bulkcontent = html_writer::tag('div',
+            $bulkcontent = html_writer::tag(
+                'div',
                 html_writer::tag('div', $bulkheading, array('class' => 'bulkbuilder-heading')) .
                 html_writer::tag('p', $bulkinfo, array('class' => 'bulkbuilder-help')) .
                 $formatrow .
@@ -401,7 +445,8 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
                     'rows'        => 8,
                     'placeholder' => $bulkplaceholder,
                 )) .
-                html_writer::tag('div',
+                html_writer::tag(
+                    'div',
                     html_writer::tag('button', get_string('bulkbuilderpreview', 'gradingform_benchmarks'), array(
                         'type'             => 'button',
                         'class'            => 'btn btn-secondary bulkbuilder-preview',
@@ -425,10 +470,12 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
             // TGA Import Section
             $tgaheading = get_string('tgaimportheading', 'gradingform_benchmarks');
             $tgainfo = get_string('tgaimporthelp', 'gradingform_benchmarks');
-            $tgacontent = html_writer::tag('div',
+            $tgacontent = html_writer::tag(
+                'div',
                 html_writer::tag('div', $tgaheading, array('class' => 'tgaimport-heading')) .
                 html_writer::tag('p', $tgainfo, array('class' => 'tgaimport-help')) .
-                html_writer::tag('div',
+                html_writer::tag(
+                    'div',
                     html_writer::tag('label', get_string('tgaunitcode', 'gradingform_benchmarks'), array('for' => '{NAME}-tga-unitcode', 'class' => 'tga-label')) .
                     html_writer::empty_tag('input', array(
                         'type' => 'text',
@@ -445,30 +492,36 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
                     array('class' => 'tgaimport-search')
                 ) .
                 html_writer::tag('div', '', array('id' => '{NAME}-tga-status', 'class' => 'tga-status')) .
-                html_writer::tag('div',
-                    html_writer::tag('div',
+                html_writer::tag(
+                    'div',
+                    html_writer::tag(
+                        'div',
                         html_writer::empty_tag('input', array('type' => 'checkbox', 'id' => '{NAME}-tga-elements', 'class' => 'tga-checkbox', 'checked' => 'checked')) .
                         html_writer::tag('label', get_string('tgaincludeelements', 'gradingform_benchmarks'), array('for' => '{NAME}-tga-elements')),
                         array('class' => 'tga-option')
                     ) .
-                    html_writer::tag('div',
+                    html_writer::tag(
+                        'div',
                         html_writer::empty_tag('input', array('type' => 'checkbox', 'id' => '{NAME}-tga-pe', 'class' => 'tga-checkbox')) .
                         html_writer::tag('label', get_string('tgaincludepe', 'gradingform_benchmarks'), array('for' => '{NAME}-tga-pe')),
                         array('class' => 'tga-option')
                     ) .
-                    html_writer::tag('div',
+                    html_writer::tag(
+                        'div',
                         html_writer::empty_tag('input', array('type' => 'checkbox', 'id' => '{NAME}-tga-ke', 'class' => 'tga-checkbox')) .
                         html_writer::tag('label', get_string('tgaincludeke', 'gradingform_benchmarks'), array('for' => '{NAME}-tga-ke')),
                         array('class' => 'tga-option')
                     ) .
-                    html_writer::tag('div',
+                    html_writer::tag(
+                        'div',
                         html_writer::empty_tag('input', array('type' => 'checkbox', 'id' => '{NAME}-tga-autonumber', 'class' => 'tga-checkbox', 'checked' => 'checked')) .
                         html_writer::tag('label', get_string('tgaautonumber', 'gradingform_benchmarks'), array('for' => '{NAME}-tga-autonumber')),
                         array('class' => 'tga-option')
                     ),
                     array('class' => 'tgaimport-options', 'style' => 'margin-bottom: 15px;')
                 ) .
-                html_writer::tag('div',
+                html_writer::tag(
+                    'div',
                     html_writer::tag('button', get_string('tgainsert', 'gradingform_benchmarks'), array(
                         'type' => 'button',
                         'id' => '{NAME}-tga-insert',
@@ -534,9 +587,9 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
             $html .= html_writer::empty_tag('input', $attrs);
             $html .= html_writer::tag('label', get_string($option, 'gradingform_benchmarks'), array('for' => $attrs['id']));
 
-            $html .= html_writer::end_tag('div'); // .option
+            $html .= html_writer::end_tag('div'); // End of .option.
         }
-        $html .= html_writer::end_tag('div'); // .options
+        $html .= html_writer::end_tag('div'); // End of .options.
         return $html;
     }
 
@@ -578,7 +631,7 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
                 $item['checked'] = !empty($groupvalue['items'][$itemid]['checked']);
                 if ($item['checked'] && ($mode == gradingform_benchmarks_controller::DISPLAY_EVAL_FROZEN || $mode == gradingform_benchmarks_controller::DISPLAY_REVIEW || $mode == gradingform_benchmarks_controller::DISPLAY_VIEW)) {
                     $item['class'] .= ' checked';
-                    //in mode DISPLAY_EVAL the class 'checked' will be added by JS if it is enabled. If JS is not enabled, the 'checked' class will only confuse
+                    // In mode DISPLAY_EVAL the class 'checked' will be added by JS if it is enabled. If JS is not enabled, the 'checked' class will only confuse
                 }
                 if (!empty($groupvalue['items'][$itemid]['savedchecked'])) {
                     $item['class'] .= ' currentchecked';
@@ -588,7 +641,7 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
                 }
                 $itemsstr .= $this->item_template($mode, $options, $elementname, $id, $item);
 
-                // tally for total and scored points
+                // Tally for total and scored points
                 $totalpoints += $item['score'];
                 if (!empty($groupvalue['items'][$itemid]['checked'])) {
                     $scoredpoints += $item['score'];
@@ -605,7 +658,7 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
             $checkedpts = html_writer::tag('span', $scoredpoints, array('class' => 'scoredpoints'));
             $totalpts   = html_writer::tag('span', $totalpoints, array('class' => 'outofpoints'));
 
-            // add to the template
+            // Add to the template
             $totalpointsstr = html_writer::tag('div', get_string('overallpoints', 'gradingform_benchmarks') . ": $checkedpts/$totalpts", array('class' => 'pointstotals'));
         }
         return $this->checklist_template($mode, $options, $elementname, $groupsstr, $totalpointsstr);
@@ -710,7 +763,9 @@ class gradingform_benchmarks_renderer extends plugin_renderer_base {
         $html .= $this->box(
             html_writer::tag('h4', get_string('checklistmapping', 'gradingform_benchmarks')).
                 html_writer::tag('div', get_string('checklistmappingexplained', 'gradingform_benchmarks', (object)$scores))
-            , 'generalbox checklistmappingexplained');
+            ,
+            'generalbox checklistmappingexplained'
+        );
         return $html;
     }
 }

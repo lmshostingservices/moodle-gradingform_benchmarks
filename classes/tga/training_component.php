@@ -14,500 +14,503 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+namespace gradingform_benchmarks\tga;
+
 /**
- * Assignment Benchmarks - TGA Training Component API.
- * 
- * Hybrid approach using 3 data sources:
- * 1. XML Files (Primary, fastest): https://training.gov.au/TrainingComponentFiles/{Package}/{Code}_R{Release}.xml
- * 2. REST API (Metadata): https://training.gov.au/api/Training/{code} - Returns title, release dates
- * 3. SOAP API (Fallback): V13 endpoint with WS-Security - Only used if XML fails
+ * Assignment Benchmarks - fetch a unit of competency from training.gov.au.
+ *
+ * Sources, in order:
+ * 1. The published component XML file (https://training.gov.au/TrainingComponentFiles/{Package}/{Code}_R{n}.xml),
+ *    used when it contains the unit text as HTML paragraphs / list items.
+ * 2. The TGA SOAP web service (TrainingComponentServiceV13), when TGA web-service credentials are set on
+ *    the plugin's settings page. Authentication uses a WS-Security UsernameToken header.
+ * The REST endpoint is used for the unit title when available.
+ *
+ * Successful results are cached for 30 days (application cache 'tgaunits').
+ *
+ * Result shape (keys kept from earlier versions; 'criteria' and 'assessmentConditions' added):
+ *   code, title, releaseDate, description,
+ *   elements => [['code' => '1', 'name' => '...', 'performanceCriteria' => ['text', ...],
+ *                 'criteria' => [['code' => '1.1', 'text' => '...'], ...]], ...],
+ *   performanceEvidence => [string], knowledgeEvidence => [string], assessmentConditions => [string].
  *
  * @package    gradingform_benchmarks
  * @copyright  2025 AI Grader <support@lmshostingservices.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-
-namespace gradingform_benchmarks\tga;
-
-defined('MOODLE_INTERNAL') || die();
-
 class training_component {
+    /** @var string TGA SOAP service WSDL. */
     private const WSDL = 'https://ws.training.gov.au/Deewr.Tga.Webservices/TrainingComponentServiceV13.svc?wsdl';
+    /** @var string Base URL of published component files. */
     private const XML_BASE = 'https://training.gov.au/TrainingComponentFiles/';
+    /** @var string Base URL of the REST metadata endpoint. */
     private const REST_BASE = 'https://training.gov.au/api/Training/';
-    private const CACHE_TTL = 2592000;
+    /** @var string WS-Security namespace. */
+    private const WSSE_NS = 'http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd';
+    /** @var string WS-Security plain-text password type. */
+    private const WSSE_PASSWORDTEXT =
+        'http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-username-token-profile-1.0#PasswordText';
 
+    /** @var \SoapClient|null */
     private $client = null;
+    /** @var string */
     private $username;
+    /** @var string */
     private $password;
+    /** @var string Last failure reason, for diagnostics. */
+    private $lasterror = '';
 
+    /**
+     * Constructor: credentials come from the plugin settings page, or $CFG->TGA_USERNAME / TGA_PASSWORD.
+     */
     public function __construct() {
         global $CFG;
-        $this->username = get_config('gradingform_benchmarks', 'tga_username');
-        $this->password = get_config('gradingform_benchmarks', 'tga_password');
-        
-        if (empty($this->username) && !empty($CFG->TGA_USERNAME)) {
+        $this->username = (string) get_config('gradingform_benchmarks', 'tga_username');
+        $this->password = (string) get_config('gradingform_benchmarks', 'tga_password');
+        if ($this->username === '' && !empty($CFG->TGA_USERNAME)) {
             $this->username = $CFG->TGA_USERNAME;
         }
-        if (empty($this->password) && !empty($CFG->TGA_PASSWORD)) {
+        if ($this->password === '' && !empty($CFG->TGA_PASSWORD)) {
             $this->password = $CFG->TGA_PASSWORD;
         }
     }
 
-    public function get_unit(string $code): ?array {
-        $code = strtoupper(trim($code));
+    /**
+     * Whether TGA web-service credentials are configured.
+     *
+     * @return bool
+     */
+    public function has_credentials(): bool {
+        return $this->username !== '' && $this->password !== '';
+    }
 
+    /**
+     * Why the last get_unit() call returned null ('' when it succeeded).
+     *
+     * @return string
+     */
+    public function get_last_error(): string {
+        return $this->lasterror;
+    }
+
+    /**
+     * Fetch a unit of competency.
+     *
+     * @param string $code Unit code, e.g. BSBWHS211.
+     * @return array|null Unit data (see class comment), or null when it cannot be found.
+     */
+    public function get_unit(string $code): ?array {
+        $this->lasterror = '';
+        $code = strtoupper(trim($code));
+        if (!preg_match('/^[A-Z0-9]{4,20}$/', $code)) {
+            $this->lasterror = 'invalidcode';
+            return null;
+        }
+
+        $cache = \cache::make('gradingform_benchmarks', 'tgaunits');
+        $cached = $cache->get($code);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $unit = null;
         try {
             $xmldata = $this->fetch_xml_content($code);
-            $metadata = $this->fetch_rest_metadata($code);
-            
             if ($xmldata && !empty($xmldata['elements'])) {
-                return [
+                $metadata = $this->fetch_rest_metadata($code);
+                $unit = [
                     'code' => $code,
-                    'title' => $metadata['title'] ?? "Unit $code",
-                    'releaseDate' => $metadata['releaseDate'] ?? date('Y-m-d'),
+                    'title' => $metadata['title'] ?? '',
+                    'releaseDate' => $metadata['releaseDate'] ?? '',
                     'description' => $xmldata['application'] ?? '',
                     'elements' => $xmldata['elements'],
                     'performanceEvidence' => $xmldata['performanceEvidence'] ?? [],
                     'knowledgeEvidence' => $xmldata['knowledgeEvidence'] ?? [],
                     'assessmentConditions' => $xmldata['assessmentConditions'] ?? [],
                 ];
+            } else {
+                $unit = $this->call_soap_api($code);
             }
-            
-            $result = $this->call_soap_api($code);
-            return $result;
-            
-        } catch (\Exception $e) {
-            debugging('TGA API error: ' . $e->getMessage(), DEBUG_DEVELOPER);
-            return null;
+        } catch (\Throwable $e) {
+            $this->lasterror = 'error';
+            debugging('TGA fetch error: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            $unit = null;
         }
+
+        if ($unit && !empty($unit['elements'])) {
+            $unit['title'] = $unit['title'] !== '' ? $unit['title'] : $code;
+            $cache->set($code, $unit);
+            return $unit;
+        }
+        if ($this->lasterror === '') {
+            $this->lasterror = $this->has_credentials() ? 'notfound' : 'nocredentials';
+        }
+        return null;
     }
 
+    /**
+     * Clear all cached units (e.g. after credentials change).
+     */
+    public static function purge_cache(): void {
+        \cache::make('gradingform_benchmarks', 'tgaunits')->purge();
+    }
+
+    /**
+     * Download and parse the published component XML file.
+     *
+     * @param string $code
+     * @param int $release
+     * @return array|null
+     */
     private function fetch_xml_content(string $code, int $release = 1): ?array {
-        $package = $this->extract_package_code($code);
-        $url = self::XML_BASE . $package . '/' . $code . '_R' . $release . '.xml';
-        
+        $url = self::XML_BASE . $this->extract_package_code($code) . '/' . $code . '_R' . $release . '.xml';
         $xml = $this->http_get($url, 15);
-        if (!$xml) {
-            $altpackages = ['BSB', 'ICT', 'TAE', 'HLT', 'CHC', 'SIT', 'AHC', 'CPC', 'RII', 'TLI', 'AUR', 'MEM', 'MSM', 'UEE', 'CPP'];
-            foreach ($altpackages as $pkg) {
-                if ($pkg === $package) continue;
-                $alturl = self::XML_BASE . $pkg . '/' . $code . '_R' . $release . '.xml';
-                $xml = $this->http_get($alturl, 10);
-                if ($xml) break;
-            }
-        }
-        
-        if (!$xml) {
-            return null;
-        }
-        
-        return $this->parse_xml_content($xml);
+        return $xml ? $this->parse_xml_content($xml) : null;
     }
 
-    private function parse_xml_content(string $xml): array {
+    /**
+     * Parse unit text out of an XML/HTML document.
+     *
+     * @param string $xml
+     * @return array
+     */
+    public function parse_xml_content(string $xml): array {
         $elements = [];
-        $performanceEvidence = [];
-        $knowledgeEvidence = [];
-        $assessmentConditions = [];
+        $performanceevidence = [];
+        $knowledgeevidence = [];
+        $assessmentconditions = [];
         $application = '';
-        
-        // Extract all text content from HTML tags (p, li, div)
-        $textContent = $this->extract_all_text_content($xml);
-        
-        $currentElement = null;
-        $inElementsSection = false;
-        $inPerformanceEvidence = false;
-        $inKnowledgeEvidence = false;
-        $inAssessmentConditions = false;
-        $inApplication = false;
-        
-        foreach ($textContent as $text) {
-            $lower = strtolower($text);
-            
-            // Detect section headers
+
+        $currentelement = null;
+        $section = '';
+
+        foreach ($this->extract_all_text_content($xml) as $text) {
+            $lower = \core_text::strtolower($text);
+            $short = \core_text::strlen($text) < 50;
+
             if (strpos($lower, 'elements and performance criteria') !== false) {
-                $inElementsSection = true;
-                $inPerformanceEvidence = $inKnowledgeEvidence = $inAssessmentConditions = $inApplication = false;
+                $section = 'elements';
                 continue;
             }
-            if (strpos($lower, 'performance evidence') !== false && strlen($text) < 50) {
-                if ($currentElement) {
-                    $elements[] = $currentElement;
-                    $currentElement = null;
-                }
-                $inPerformanceEvidence = true;
-                $inElementsSection = $inKnowledgeEvidence = $inAssessmentConditions = $inApplication = false;
+            if ($short && strpos($lower, 'performance evidence') !== false) {
+                $section = 'pe';
                 continue;
             }
-            if (strpos($lower, 'knowledge evidence') !== false && strlen($text) < 50) {
-                $inKnowledgeEvidence = true;
-                $inElementsSection = $inPerformanceEvidence = $inAssessmentConditions = $inApplication = false;
+            if ($short && strpos($lower, 'knowledge evidence') !== false) {
+                $section = 'ke';
                 continue;
             }
-            if (strpos($lower, 'assessment conditions') !== false && strlen($text) < 50) {
-                $inAssessmentConditions = true;
-                $inElementsSection = $inPerformanceEvidence = $inKnowledgeEvidence = $inApplication = false;
+            if ($short && strpos($lower, 'assessment conditions') !== false) {
+                $section = 'ac';
                 continue;
             }
             if ($lower === 'application') {
-                $inApplication = true;
-                $inElementsSection = $inPerformanceEvidence = $inKnowledgeEvidence = $inAssessmentConditions = false;
+                $section = 'application';
                 continue;
             }
-            
-            // Elements and performance criteria
-            if ($inElementsSection) {
-                if (preg_match('/^(\d+)\.\s+(.+)$/', $text, $m)) {
-                    if ($currentElement) {
-                        $elements[] = $currentElement;
+
+            switch ($section) {
+                case 'elements':
+                    if (preg_match('/^(\d+)\.\s+(.+)$/u', $text, $m)) {
+                        if ($currentelement) {
+                            $elements[] = $currentelement;
+                        }
+                        $currentelement = ['code' => $m[1], 'name' => $m[2], 'performanceCriteria' => [], 'criteria' => []];
+                    } else if ($currentelement && preg_match('/^(\d+)\.(\d+)\.?\s+(.+)$/u', $text, $m)) {
+                        $currentelement['performanceCriteria'][] = $m[3];
+                        $currentelement['criteria'][] = ['code' => $m[1] . '.' . $m[2], 'text' => $m[3]];
                     }
-                    $currentElement = [
-                        'code' => $m[1],
-                        'name' => $m[2],
-                        'performanceCriteria' => []
-                    ];
-                } elseif (preg_match('/^(\d+)\.(\d+)\s+(.+)$/', $text, $m) && $currentElement) {
-                    $currentElement['performanceCriteria'][] = $m[3];
-                }
-            }
-            
-            // Performance evidence - flatten and simplify
-            if ($inPerformanceEvidence && strlen($text) > 3) {
-                $items = $this->flatten_evidence_text($text);
-                foreach ($items as $item) {
-                    if (!empty($item)) {
-                        $performanceEvidence[] = $item;
+                    break;
+                case 'pe':
+                    $performanceevidence = array_merge($performanceevidence, $this->flatten_evidence_text($text));
+                    break;
+                case 'ke':
+                    $knowledgeevidence = array_merge($knowledgeevidence, $this->flatten_evidence_text($text));
+                    break;
+                case 'ac':
+                    $assessmentconditions = array_merge($assessmentconditions, $this->flatten_evidence_text($text));
+                    break;
+                case 'application':
+                    if (\core_text::strlen($text) > 20) {
+                        $application .= ($application ? ' ' : '') . $text;
                     }
-                }
-            }
-            
-            // Knowledge evidence - flatten and simplify
-            if ($inKnowledgeEvidence && strlen($text) > 3) {
-                $items = $this->flatten_evidence_text($text);
-                foreach ($items as $item) {
-                    if (!empty($item)) {
-                        $knowledgeEvidence[] = $item;
-                    }
-                }
-            }
-            
-            // Assessment conditions
-            if ($inAssessmentConditions && strlen($text) > 3) {
-                $items = $this->flatten_evidence_text($text);
-                foreach ($items as $item) {
-                    if (!empty($item)) {
-                        $assessmentConditions[] = $item;
-                    }
-                }
-            }
-            
-            // Application
-            if ($inApplication && strlen($text) > 20) {
-                $application .= ($application ? ' ' : '') . $text;
+                    break;
             }
         }
-        
-        if ($currentElement) {
-            $elements[] = $currentElement;
+        if ($currentelement) {
+            $elements[] = $currentelement;
         }
-        
-        // Deduplicate and clean evidence arrays
-        $performanceEvidence = $this->clean_evidence_array($performanceEvidence);
-        $knowledgeEvidence = $this->clean_evidence_array($knowledgeEvidence);
-        $assessmentConditions = $this->clean_evidence_array($assessmentConditions);
-        
+
         return [
             'elements' => $elements,
-            'performanceEvidence' => $performanceEvidence,
-            'knowledgeEvidence' => $knowledgeEvidence,
-            'assessmentConditions' => $assessmentConditions,
-            'application' => $application
+            'performanceEvidence' => $this->clean_evidence_array($performanceevidence),
+            'knowledgeEvidence' => $this->clean_evidence_array($knowledgeevidence),
+            'assessmentConditions' => $this->clean_evidence_array($assessmentconditions),
+            'application' => $application,
         ];
     }
-    
+
     /**
-     * Extract all text content from HTML (p, li, div, span tags)
+     * Extract the text of list items and paragraphs, in document order.
+     *
+     * @param string $html
+     * @return string[]
      */
     private function extract_all_text_content(string $html): array {
-        $textContent = [];
-        
-        // Match li tags first (often contain the nested criteria)
-        preg_match_all('/<li[^>]*>(.*?)<\/li>/si', $html, $liMatches);
-        foreach ($liMatches[1] as $li) {
-            $text = trim(strip_tags($li));
-            if (!empty($text) && strlen($text) > 2) {
-                $textContent[] = $text;
+        $out = [];
+        preg_match_all('/<(li|p)\b[^>]*>(.*?)<\/\1>/si', $html, $matches);
+        foreach ($matches[2] as $fragment) {
+            $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($fragment), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            if (\core_text::strlen($text) > 2) {
+                $out[] = $text;
             }
         }
-        
-        // Match p tags
-        preg_match_all('/<p[^>]*>(.*?)<\/p>/si', $html, $pMatches);
-        foreach ($pMatches[1] as $p) {
-            $text = trim(strip_tags($p));
-            if (!empty($text) && strlen($text) > 2) {
-                $textContent[] = $text;
-            }
-        }
-        
-        return $textContent;
+        return $out;
     }
-    
+
     /**
-     * Flatten evidence text into simple criteria items
-     * Handles "including:", colon patterns, and nested structures
+     * Flatten one evidence paragraph into criteria.
+     *
+     * @param string $text
+     * @return string[]
      */
     private function flatten_evidence_text(string $text): array {
-        $items = [];
-        
-        // Clean leading bullets/markers
-        $text = preg_replace('/^[\-\•\*\○\●]\s*/', '', trim($text));
-        
-        // Skip section headers or intro text
+        $text = preg_replace('/^[\-•\*○●]\s*/u', '', trim($text));
         if (preg_match('/^(the candidate must|during the above|there must be)/i', $text)) {
-            // These are often intro paragraphs, skip them
             return [];
         }
-        
-        // Remove "including:" suffixes - the next items will be the actual criteria
         $text = preg_replace('/,?\s*including:?\s*$/i', '', $text);
-        
-        // If text ends with colon, it's a category header - skip it
-        if (preg_match('/:$/s', trim($text))) {
+        if (preg_match('/:$/', trim($text))) {
             return [];
         }
-        
-        // Handle multi-part items split by semicolons or line breaks
-        if (strpos($text, ';') !== false) {
-            $parts = preg_split('/\s*;\s*/', $text);
-            foreach ($parts as $part) {
-                $part = trim($part);
-                if (strlen($part) > 3) {
-                    $items[] = $this->simplify_criterion($part);
-                }
+        $items = [];
+        foreach (preg_split('/\s*;\s*/', $text) as $part) {
+            $part = trim($part);
+            if (\core_text::strlen($part) > 3) {
+                $items[] = $this->simplify_criterion($part);
             }
-            return $items;
         }
-        
-        // Single item
-        if (strlen($text) > 3) {
-            $items[] = $this->simplify_criterion($text);
-        }
-        
         return $items;
     }
-    
+
     /**
-     * Simplify a criterion text to be clear and readable
+     * Tidy one criterion.
+     *
+     * @param string $text
+     * @return string
      */
     private function simplify_criterion(string $text): string {
-        // Clean up text
-        $text = trim($text);
-        
-        // Remove leading bullets/markers
-        $text = preg_replace('/^[\-\•\*\○\●]\s*/', '', $text);
-        
-        // Remove trailing periods if present
-        $text = rtrim($text, '.');
-        
-        // Capitalize first letter if not already
-        if (!empty($text) && ctype_lower($text[0])) {
-            $text = ucfirst($text);
+        $text = rtrim(preg_replace('/^[\-•\*○●]\s*/u', '', trim($text)), '.');
+        if ($text !== '') {
+            $text = \core_text::strtoupper(\core_text::substr($text, 0, 1)) . \core_text::substr($text, 1);
         }
-        
-        // Truncate extremely long criteria (over 200 chars) - keep first sentence
-        if (strlen($text) > 200) {
+        if (\core_text::strlen($text) > 200) {
             $sentences = preg_split('/(?<=[.!?])\s+/', $text, 2);
-            if (count($sentences) > 1 && strlen($sentences[0]) > 20) {
+            if (count($sentences) > 1 && \core_text::strlen($sentences[0]) > 20) {
                 $text = rtrim($sentences[0], '.');
             }
         }
-        
         return $text;
     }
-    
+
     /**
-     * Clean and deduplicate an evidence array
+     * Remove duplicates, very short items and bare headings.
+     *
+     * @param array $items
+     * @return string[]
      */
     private function clean_evidence_array(array $items): array {
         $cleaned = [];
         $seen = [];
-        
         foreach ($items as $item) {
-            if (empty($item)) continue;
-            
-            // Skip duplicates (case-insensitive)
-            $key = strtolower(trim($item));
-            if (isset($seen[$key])) continue;
-            
-            // Skip very short items
-            if (strlen($item) < 5) continue;
-            
-            // Skip items that are just headers/titles
-            if (preg_match('/^(key|principles|techniques|requirements|policies|procedures|statutory|regulatory)\s*$/i', $item)) {
+            $key = \core_text::strtolower(trim((string) $item));
+            if ($key === '' || isset($seen[$key]) || \core_text::strlen($key) < 5) {
                 continue;
             }
-            
+            if (preg_match('/^(key|principles|techniques|requirements|policies|procedures|statutory|regulatory)\s*$/i', $key)) {
+                continue;
+            }
             $seen[$key] = true;
-            $cleaned[] = $item;
+            $cleaned[] = trim((string) $item);
         }
-        
         return $cleaned;
     }
 
+    /**
+     * Unit title / release date from the REST endpoint (best effort).
+     *
+     * @param string $code
+     * @return array
+     */
     private function fetch_rest_metadata(string $code): array {
-        $url = self::REST_BASE . $code;
-        $json = $this->http_get($url, 10);
-        
-        if (!$json) {
+        $json = $this->http_get(self::REST_BASE . $code, 10);
+        $data = $json ? json_decode($json, true) : null;
+        if (!is_array($data)) {
             return [];
         }
-        
-        $data = json_decode($json, true);
-        if (!$data) {
-            return [];
-        }
-        
         return [
-            'title' => $data['Title'] ?? $data['title'] ?? '',
-            'releaseDate' => $data['ReleaseDate'] ?? $data['releaseDate'] ?? date('Y-m-d')
+            'title' => (string) ($data['Title'] ?? $data['title'] ?? ''),
+            'releaseDate' => (string) ($data['ReleaseDate'] ?? $data['releaseDate'] ?? ''),
         ];
     }
 
+    /**
+     * Fetch the unit from the TGA SOAP web service.
+     *
+     * @param string $code
+     * @return array|null
+     */
     private function call_soap_api(string $code): ?array {
-        if (empty($this->username) || empty($this->password)) {
+        if (!$this->has_credentials()) {
+            $this->lasterror = 'nocredentials';
             return null;
         }
-
+        if (!class_exists('\SoapClient')) {
+            $this->lasterror = 'nosoap';
+            return null;
+        }
         try {
             if (!$this->client) {
                 $this->client = new \SoapClient(self::WSDL, [
-                    'trace' => true,
+                    'trace' => false,
                     'exceptions' => true,
                     'cache_wsdl' => WSDL_CACHE_BOTH,
                     'connection_timeout' => 30,
-                    'login' => $this->username,
-                    'password' => $this->password
+                    'soap_version' => SOAP_1_1,
                 ]);
+                $this->client->__setSoapHeaders([$this->wsse_header()]);
             }
-
             $request = new \stdClass();
             $request->request = new \stdClass();
             $request->request->Code = $code;
             $request->request->IncludeLegacyData = false;
 
             $response = $this->client->GetDetails($request);
-
-            if (empty($response->TrainingComponent)) {
+            $tc = $response->GetDetailsResult ?? $response->TrainingComponent ?? null;
+            if (empty($tc)) {
+                $this->lasterror = 'notfound';
                 return null;
             }
-
-            return $this->normalize_soap_unit($response->TrainingComponent);
-            
-        } catch (\Exception $e) {
-            debugging('SOAP API error: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            return $this->normalize_soap_unit($tc);
+        } catch (\Throwable $e) {
+            $this->lasterror = 'error';
+            debugging('TGA SOAP error: ' . $e->getMessage(), DEBUG_DEVELOPER);
             return null;
         }
     }
 
+    /**
+     * WS-Security UsernameToken header, as required by the TGA web services.
+     *
+     * @return \SoapHeader
+     */
+    private function wsse_header(): \SoapHeader {
+        $xml = '<wsse:Security xmlns:wsse="' . self::WSSE_NS . '" SOAP-ENV:mustUnderstand="1">'
+            . '<wsse:UsernameToken>'
+            . '<wsse:Username>' . htmlspecialchars($this->username, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</wsse:Username>'
+            . '<wsse:Password Type="' . self::WSSE_PASSWORDTEXT . '">'
+            . htmlspecialchars($this->password, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</wsse:Password>'
+            . '</wsse:UsernameToken></wsse:Security>';
+        return new \SoapHeader(self::WSSE_NS, 'Security', new \SoapVar($xml, XSD_ANYXML), true);
+    }
+
+    /**
+     * Normalise a SOAP TrainingComponent into the result shape.
+     *
+     * @param object $tc
+     * @return array
+     */
     private function normalize_soap_unit($tc): array {
         $unit = [
-            'code' => $tc->Code ?? '',
-            'title' => $tc->Title ?? '',
-            'description' => $tc->Description ?? '',
+            'code' => (string) ($tc->Code ?? ''),
+            'title' => (string) ($tc->Title ?? ''),
+            'releaseDate' => '',
+            'description' => (string) ($tc->Description ?? ''),
             'elements' => [],
             'performanceEvidence' => [],
             'knowledgeEvidence' => [],
             'assessmentConditions' => [],
         ];
-
-        if (!empty($tc->Releases->Release)) {
-            $releases = is_array($tc->Releases->Release)
-                ? $tc->Releases->Release
-                : [$tc->Releases->Release];
-
-            $latestRelease = end($releases);
-
-            if (!empty($latestRelease->UnitElements->UnitElement)) {
-                $elements = is_array($latestRelease->UnitElements->UnitElement)
-                    ? $latestRelease->UnitElements->UnitElement
-                    : [$latestRelease->UnitElements->UnitElement];
-
-                foreach ($elements as $element) {
-                    $el = [
-                        'code' => $element->Code ?? '',
-                        'name' => $element->Name ?? '',
-                        'performanceCriteria' => []
-                    ];
-
-                    if (!empty($element->PerformanceCriteria->PerformanceCriterion)) {
-                        $criteria = is_array($element->PerformanceCriteria->PerformanceCriterion)
-                            ? $element->PerformanceCriteria->PerformanceCriterion
-                            : [$element->PerformanceCriteria->PerformanceCriterion];
-
-                        foreach ($criteria as $pc) {
-                            $el['performanceCriteria'][] = $pc->Name ?? $pc;
-                        }
-                    }
-
-                    $unit['elements'][] = $el;
-                }
+        $list = function ($value): array {
+            return is_array($value) ? $value : ($value === null ? [] : [$value]);
+        };
+        $releases = $list($tc->Releases->Release ?? null);
+        if (!$releases) {
+            return $unit;
+        }
+        $latest = end($releases);
+        foreach ($list($latest->UnitElements->UnitElement ?? null) as $element) {
+            $el = ['code' => (string) ($element->Code ?? ''), 'name' => (string) ($element->Name ?? ''),
+                'performanceCriteria' => [], 'criteria' => []];
+            foreach ($list($element->PerformanceCriteria->PerformanceCriterion ?? null) as $pc) {
+                $text = is_object($pc) ? (string) ($pc->Name ?? '') : (string) $pc;
+                $el['performanceCriteria'][] = $text;
+                $el['criteria'][] = ['code' => is_object($pc) ? (string) ($pc->Code ?? '') : '', 'text' => $text];
             }
-
-            if (!empty($latestRelease->PerformanceEvidence)) {
-                $unit['performanceEvidence'] = $this->parse_evidence_list($latestRelease->PerformanceEvidence);
-            }
-
-            if (!empty($latestRelease->KnowledgeEvidence)) {
-                $unit['knowledgeEvidence'] = $this->parse_evidence_list($latestRelease->KnowledgeEvidence);
-            }
-
-            if (!empty($latestRelease->AssessmentConditions)) {
-                $unit['assessmentConditions'] = $this->parse_evidence_list($latestRelease->AssessmentConditions);
+            $unit['elements'][] = $el;
+        }
+        foreach (
+            ['PerformanceEvidence' => 'performanceEvidence', 'KnowledgeEvidence' => 'knowledgeEvidence',
+                'AssessmentConditions' => 'assessmentConditions'] as $from => $to
+        ) {
+            if (!empty($latest->$from)) {
+                $unit[$to] = $this->parse_evidence_list($latest->$from);
             }
         }
-
         return $unit;
     }
 
+    /**
+     * Split an evidence block into lines.
+     *
+     * @param mixed $text
+     * @return string[]
+     */
     private function parse_evidence_list($text): array {
         if (is_array($text)) {
-            return $text;
+            return array_values(array_filter(array_map('strval', $text)));
         }
-
-        $text = strip_tags($text);
-        $lines = preg_split('/[\r\n]+/', $text);
         $evidence = [];
-
-        foreach ($lines as $line) {
-            $line = trim($line);
-            $line = preg_replace('/^[\-\•\*]\s*/', '', $line);
-            if (!empty($line) && strlen($line) > 3) {
+        foreach (preg_split('/[\r\n]+/', strip_tags((string) $text)) as $line) {
+            $line = trim(preg_replace('/^[\-•\*]\s*/u', '', trim($line)));
+            if (\core_text::strlen($line) > 3) {
                 $evidence[] = $line;
             }
         }
-
         return $evidence;
     }
 
+    /**
+     * Training package code from the unit code (BSBWHS211 -> BSB).
+     *
+     * @param string $code
+     * @return string
+     */
     private function extract_package_code(string $code): string {
-        if (preg_match('/^([A-Z]{2,3})/', $code, $m)) {
-            return $m[1];
-        }
-        return 'BSB';
+        return preg_match('/^([A-Z]{2,3})/', $code, $m) ? $m[1] : 'BSB';
     }
 
+    /**
+     * HTTP GET through Moodle's curl wrapper (honours proxy and security settings).
+     *
+     * @param string $url
+     * @param int $timeout Seconds.
+     * @return string|null Body on HTTP 200, otherwise null.
+     */
     private function http_get(string $url, int $timeout): ?string {
-        \core\session\manager::write_close();
-        $curl = new \curl();
-        $curl->setopt(['CURLOPT_TIMEOUT' => $timeout, 'CURLOPT_SSL_VERIFYPEER' => true, 'CURLOPT_FOLLOWLOCATION' => true, 'CURLOPT_USERAGENT' => 'MoodleChecklistGrading/1.0']);
+        global $CFG;
+        require_once($CFG->libdir . '/filelib.php');
+        $curl = new \curl(['ignoresecurity' => false]);
+        $curl->setopt([
+            'CURLOPT_TIMEOUT' => $timeout,
+            'CURLOPT_CONNECTTIMEOUT' => 5,
+            'CURLOPT_FOLLOWLOCATION' => true,
+            'CURLOPT_USERAGENT' => 'MoodleAssignmentBenchmarks/1.2',
+        ]);
         $response = $curl->get($url);
-        $httpcode = $curl->info['http_code'];
-        
-        if ($httpcode !== 200 || empty($response)) {
+        if ($curl->get_errno() || (int) ($curl->info['http_code'] ?? 0) !== 200 || $response === '') {
             return null;
         }
-        
         return $response;
     }
 }

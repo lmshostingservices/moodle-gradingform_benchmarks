@@ -1,3 +1,53 @@
+## [v1.2.42] - 2026-10-14
+
+### Added
+- Privacy: the remarks and results a grader records are now exported for that grader
+  (`export_user_data()`, with `get_contexts_for_userid()` / `get_users_in_context()`). Core grading
+  exports a rater's grading instances but not the method's own records, so this closes a real gap.
+  A grader's delete request keeps the grading records of the students they assessed (as core grading
+  and assignment feedback do); deleting a whole context deletes everything in it. Students' own
+  export and delete requests continue to go through the activity (`gradingform_provider_v2`).
+
+### Changed
+- Multi-line calls reformatted so the first argument starts on the next line (renderer, lib, editor,
+  grading-panel web service, backup, tests).
+
+## [v1.2.41] - 2026-10-14
+
+### Changed
+- Release-pipeline fixes: settings page uses PARAM_TEXT for the API key and TGA username (the TGA password
+  keeps PARAM_RAW_TRIMMED with a pipeline-ignore note: passwords must be stored exactly as typed); tests no
+  longer write to $_POST; preview.php checks capabilities (graders, or students with
+  gradingform/benchmarks:viewresults); one statement per line in the renderer; multi-line call layout
+  and comment capitalisation tidied; language strings no longer start in capitals ("Note:", "Web service
+  username (training.gov.au)").
+
+## [v1.2.40] - 2026-10-14
+
+### Fixed
+- **Settings could not be entered**: Moodle never loads `settings.php` for grading-method plugins, so the
+  AI Grader Site ID / API key had no settings page. On sites without `local_aiconfig` the editor stayed
+  locked with no way to unlock it. Settings now live on `grade/grading/form/benchmarks/admin.php`
+  (site administrators), linked from the unlock notice. The dead `settings.php` is removed.
+- **training.gov.au import**: the TGA web-service fallback sent credentials as HTTP basic auth; it now sends
+  the WS-Security UsernameToken header TGA requires. Credentials can be entered on the new settings page
+  (previously only `$CFG->TGA_USERNAME`). A missing PHP SOAP extension no longer causes a fatal error.
+  The 15-package retry loop (up to ~2.5 minutes per lookup) is removed. Results are cached for 30 days.
+  Performance criterion codes (1.1, 1.2) and assessment conditions are now returned.
+- **TGA web service access**: `gradingform_benchmarks_get_unit` could be called by any logged-in user,
+  including students, to trigger outbound requests. It now requires `moodle/grade:managegradingforms`.
+- **Session lock**: the TGA client closed the PHP session in the middle of any page that used it; only the
+  web service does this now.
+- **Privacy**: student results and assessor remarks (`gradingbench_fills`) were declared as "no personal
+  data". The plugin now implements the grading privacy provider, so they are included in data exports.
+- **Unit tests**: the generator still used the old method name "checklist", so 11 of 17 tests failed.
+  Fixed, and 8 tests added (privacy, TGA parsing/caching/access, zero-grade reopen observer): 25 tests.
+- Editor form validation discarded the parent form's errors.
+
+### Changed
+- Requires Moodle 4.2 or later (the grading-panel web services already used the 4.2 `core_external` API).
+  Tested on Moodle 4.4, 4.5, 5.0, 5.1, 5.2 and 5.3; `$plugin->supported` updated to [402, 503].
+
 ## [v1.2.39] - 2026-08-29
 
 ### Changed

@@ -59,7 +59,7 @@ class fetch extends external_api {
      * @since Moodle 3.8
      */
     public static function execute_parameters(): external_function_parameters {
-        return new external_function_parameters ([
+        return new external_function_parameters([
             'component' => new external_value(
                 PARAM_ALPHANUMEXT,
                 'The name of the component',
@@ -181,8 +181,15 @@ class fetch extends external_api {
         $points = 0;
         if ($definition->checklist_groups) {
             // Iterate over the defined criterion in the checklist and map out what we need to render each item.
-            $criterion = array_map(function ($criterion) use ($definitionid, $fillings, $context, $hasgrade, $templateoptions,
-                &$maxpoints, &$points) {
+            $criterionmapper = function ($criterion) use (
+                $definitionid,
+                $fillings,
+                $context,
+                $hasgrade,
+                $templateoptions,
+                &$maxpoints,
+                &$points
+            ) {
                 // The general structure we'll be returning, we still need to get the remark (if any) and the levels associated.
                 $maxgrouppoints = 0;
                 $grouppoints = 0;
@@ -199,8 +206,15 @@ class fetch extends external_api {
                     'grouppoints' => 0,
                 ];
 
-                $result['items'] = array_map(function ($items) use ($criterion, $fillings, $context, $definitionid,
-                    $templateoptions, &$maxgrouppoints, &$grouppoints) {
+                $itemmapper = function ($items) use (
+                    $criterion,
+                    $fillings,
+                    $context,
+                    $definitionid,
+                    $templateoptions,
+                    &$maxgrouppoints,
+                    &$grouppoints
+                ) {
                     $result = [
                         'id' => $items['id'],
                         'criterionid' => $criterion['id'],
@@ -219,7 +233,8 @@ class fetch extends external_api {
                     if (!empty($fillings['groups'][$criterion['id']]['items'][$items['id']])) {
                         $filling = $fillings['groups'][$criterion['id']]['items'][$items['id']];
                         if ($templateoptions->showitemfeedback) {
-                            $result['remark'] = self::get_formatted_text($context,
+                            $result['remark'] = self::get_formatted_text(
+                                $context,
                                 $definitionid,
                                 'remark',
                                 $filling['remark'],
@@ -239,11 +254,17 @@ class fetch extends external_api {
                     }
                     $maxgrouppoints += $items['score'];
                     return $result;
-                }, $criterion['items']);
+                };
+                $result['items'] = array_map($itemmapper, $criterion['items']);
                 if ($templateoptions->showgroupfeedback && !empty($fillings['groups'][$criterion['id']]['items'][0])){
                     $groupfeedbackfill = $fillings['groups'][$criterion['id']]['items'][0];
-                    $result['groupfeedback'] = self::get_formatted_text($context, $definitionid, 'remark',
-                        $groupfeedbackfill['remark'], (int) $groupfeedbackfill['remarkformat']);
+                    $result['groupfeedback'] = self::get_formatted_text(
+                        $context,
+                        $definitionid,
+                        'remark',
+                        $groupfeedbackfill['remark'],
+                        (int) $groupfeedbackfill['remarkformat']
+                    );
                 }
                 // Add the item counts to the criterion structure.
                 if ($templateoptions->showpoints) {
@@ -257,7 +278,8 @@ class fetch extends external_api {
                 }
 
                 return $result;
-            }, $definition->checklist_groups);
+            };
+            $criterion = array_map($criterionmapper, $definition->checklist_groups);
         }
 
         return [

@@ -49,6 +49,12 @@ if (class_exists('\gradingform_benchmarks\unlock_verifier')) {
         echo $OUTPUT->header();
         echo $OUTPUT->heading(get_string('pluginname', 'gradingform_benchmarks'));
         echo $OUTPUT->notification(get_string('unlock_required', 'gradingform_benchmarks'), 'warning');
+        if (has_capability('moodle/site:config', context_system::instance())) {
+            echo html_writer::tag('p', html_writer::link(
+                new moodle_url('/grade/grading/form/benchmarks/admin.php'),
+                get_string('settingspagelink', 'gradingform_benchmarks')
+            ));
+        }
         echo $OUTPUT->footer();
         die();
     }
@@ -68,7 +74,7 @@ $mform->set_data($data);
 if ($mform->is_cancelled()) {
     redirect($returnurl);
 } else if ($mform->is_submitted() && $mform->is_validated() && !$mform->need_confirm_regrading($controller)) {
-    // everything ok, validated, re-grading confirmed if needed. Make changes to the checklist
+    // Everything ok, validated, re-grading confirmed if needed. Make changes to the checklist
     $controller->update_definition($mform->get_data());
     redirect($returnurl);
 }

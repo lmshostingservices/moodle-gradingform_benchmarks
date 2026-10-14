@@ -145,7 +145,7 @@ class generator_test extends advanced_testcase {
         ];
 
         $this->setUser($user);
-        $controller = $checklistgenerator->create_instance($context, 'mod_assign', 'submission', 'checklist', $description, $criteria);
+        $controller = $checklistgenerator->create_instance($context, 'mod_assign', 'submission', 'benchmarks', $description, $criteria);
 
         // Valid criterion and item.
         $result = $checklistgenerator->get_item_and_criterion_for_values($controller, 'Group 1', 1);
@@ -262,8 +262,10 @@ class generator_test extends advanced_testcase {
         $result = $checklistgenerator->get_test_form_data(
             $controller,
             9999,
-            1, 'This is the first comment',
-            1, 'This is the second comment'
+            1,
+            'This is the first comment',
+            1,
+            'This is the second comment'
         );
 
         $this->assertIsArray($result);

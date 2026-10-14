@@ -41,11 +41,15 @@ class restore_gradingform_benchmarks_plugin extends restore_gradingform_plugin {
 
         $paths = array();
 
-        $paths[] = new restore_path_element('gradingform_benchmarks_group',
-            $this->get_pathfor('/benchmarks_groups/benchmarks_group'));
+        $paths[] = new restore_path_element(
+            'gradingform_benchmarks_group',
+            $this->get_pathfor('/benchmarks_groups/benchmarks_group')
+        );
 
-        $paths[] = new restore_path_element('gradingform_benchmarks_item',
-            $this->get_pathfor('/benchmarks_groups/benchmarks_group/benchmarks_items/benchmarks_item'));
+        $paths[] = new restore_path_element(
+            'gradingform_benchmarks_item',
+            $this->get_pathfor('/benchmarks_groups/benchmarks_group/benchmarks_items/benchmarks_item')
+        );
 
         return $paths;
     }
@@ -59,8 +63,10 @@ class restore_gradingform_benchmarks_plugin extends restore_gradingform_plugin {
 
         $paths = array();
 
-        $paths[] = new restore_path_element('gradingform_benchmarks_filling',
-            $this->get_pathfor('/benchmarks_fillings/benchmarks_filling'));
+        $paths[] = new restore_path_element(
+            'gradingform_benchmarks_filling',
+            $this->get_pathfor('/benchmarks_fillings/benchmarks_filling')
+        );
 
         return $paths;
     }

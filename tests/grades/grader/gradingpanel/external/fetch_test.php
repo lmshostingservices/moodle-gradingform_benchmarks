@@ -84,7 +84,7 @@ class fetch_test extends advanced_testcase {
         $gradeitem = component_gradeitem::instance('mod_forum', $forum->get_context(), 'forum');
 
         $this->expectException(moodle_exception::class);
-        $this->expectExceptionMessage("not configured for advanced grading with a checklist");
+        $this->expectExceptionMessage("not configured for advanced grading with benchmarks");
         fetch::execute('mod_forum', (int) $forum->get_context()->id, 'forum', (int) $student->id);
     }
 
@@ -239,9 +239,13 @@ class fetch_test extends advanced_testcase {
         $grade = $gradeitem->get_grade_for_user($gradeduser, $grader);
         $instance = $gradeitem->get_advanced_grading_instance($grader, $grade);
 
-        $submissiondata = $checklistgenerator->get_test_form_data($controller, (int) $gradeduser->id,
-            1, 'This is the first comment',
-            1, 'This is the second comment'
+        $submissiondata = $checklistgenerator->get_test_form_data(
+            $controller,
+            (int) $gradeduser->id,
+            1,
+            'This is the first comment',
+            1,
+            'This is the second comment'
         );
 
         $gradeitem->store_grade_from_formdata($gradeduser, $grader, (object) [
@@ -373,8 +377,10 @@ class fetch_test extends advanced_testcase {
         $data = $this->get_test_form_data(
             $controller,
             $itemid,
-            1, 'This is the first comment',
-            1, 'This is the second comment'
+            1,
+            'This is the first comment',
+            1,
+            'This is the second comment'
         );
 
         // Update this instance with data.

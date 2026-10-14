@@ -782,7 +782,7 @@ M.gradingform_benchmarkseditor.init_tgaimport = function(Y, name) {
         require(['core/ajax'], function(Ajax) {
             Ajax.call([{
                 methodname: 'gradingform_benchmarks_get_unit',
-                args: { code: code }
+                args: { code: code, contextid: M.cfg.contextid || 0 }
             }])[0].done(function(result) {
                 fetchbtn.set('disabled', false);
                 fetchbtn.setHTML(M.str.gradingform_benchmarks.tgafetch || 'Fetch unit');
