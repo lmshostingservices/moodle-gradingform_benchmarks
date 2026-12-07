@@ -23,8 +23,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Defines benchmarks backup structures.
  *
@@ -41,20 +39,20 @@ class backup_gradingform_benchmarks_plugin extends backup_gradingform_plugin {
      */
     protected function define_definition_plugin_structure() {
 
-        // Append data only if the grand-parent element has 'method' set to 'benchmarks'
+        // Append data only if the grand-parent element has 'method' set to 'benchmarks'.
         $plugin = $this->get_plugin_element(null, '../../method', 'benchmarks');
 
-        // Create a visible container for our data
+        // Create a visible container for our data.
         $pluginwrapper = new backup_nested_element($this->get_recommended_name());
 
-        // Connect our visible container to the parent
+        // Connect our visible container to the parent.
         $plugin->add_child($pluginwrapper);
 
         // Define our elements — prefixed with "benchmarks_" to avoid optigroup name collisions.
         $groups = new backup_nested_element('benchmarks_groups');
 
-        $group = new backup_nested_element('benchmarks_group', array('id'), array(
-                'sortorder', 'description', 'descriptionformat'));
+        $group = new backup_nested_element('benchmarks_group', ['id'], [
+                'sortorder', 'description', 'descriptionformat']);
 
         $items = new backup_nested_element('benchmarks_items');
 
@@ -64,22 +62,22 @@ class backup_gradingform_benchmarks_plugin extends backup_gradingform_plugin {
             ['sortorder', 'score', 'definition', 'definitionformat']
         );
 
-        // Build elements hierarchy
+        // Build elements hierarchy.
         $pluginwrapper->add_child($groups);
         $groups->add_child($group);
         $group->add_child($items);
         $items->add_child($item);
 
-        // Set sources to populate the data
+        // Set sources to populate the data.
 
         $group->set_source_table(
             'gradingbench_grp',
-            array('definitionid' => backup::VAR_PARENTID)
+            ['definitionid' => backup::VAR_PARENTID]
         );
 
         $item->set_source_table(
             'gradingbench_items',
-            array('groupid' => backup::VAR_PARENTID)
+            ['groupid' => backup::VAR_PARENTID]
         );
 
         return $plugin;
@@ -91,32 +89,32 @@ class backup_gradingform_benchmarks_plugin extends backup_gradingform_plugin {
      */
     protected function define_instance_plugin_structure() {
 
-        // Append data only if the ancestor 'definition' element has 'method' set to 'benchmarks'
+        // Append data only if the ancestor 'definition' element has 'method' set to 'benchmarks'.
         $plugin = $this->get_plugin_element(null, '../../../../method', 'benchmarks');
 
-        // Create a visible container for our data
+        // Create a visible container for our data.
         $pluginwrapper = new backup_nested_element($this->get_recommended_name());
 
-        // Connect our visible container to the parent
+        // Connect our visible container to the parent.
         $plugin->add_child($pluginwrapper);
 
         // Define our elements — prefixed with "benchmarks_" to avoid optigroup name collisions.
 
         $fillings = new backup_nested_element('benchmarks_fillings');
 
-        $filling = new backup_nested_element('benchmarks_filling', array('id'), array(
-            'groupid', 'itemid', 'checked', 'remark', 'remarkformat'));
+        $filling = new backup_nested_element('benchmarks_filling', ['id'], [
+            'groupid', 'itemid', 'checked', 'remark', 'remarkformat']);
 
-        // Build elements hierarchy
+        // Build elements hierarchy.
 
         $pluginwrapper->add_child($fillings);
         $fillings->add_child($filling);
 
-        // Set sources to populate the data
+        // Set sources to populate the data.
 
         $filling->set_source_table(
             'gradingbench_fills',
-            array('instanceid' => backup::VAR_PARENTID)
+            ['instanceid' => backup::VAR_PARENTID]
         );
 
         return $plugin;

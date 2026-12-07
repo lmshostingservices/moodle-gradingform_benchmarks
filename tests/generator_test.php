@@ -37,8 +37,11 @@ use gradingform_controller;
  * @category   test
  * @copyright  Copyright (c) 2023 Open LMS (https://www.openlms.net)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \gradingform_benchmarks_generator
+ * @covers     \tests\gradingform_benchmarks\generator\checklist
+ * @covers     \tests\gradingform_benchmarks\generator\criterion
  */
-class generator_test extends advanced_testcase {
+final class generator_test extends advanced_testcase {
     /**
      * Test checklist creation.
      */
@@ -60,10 +63,10 @@ class generator_test extends advanced_testcase {
         $description = 'My first checklist';
         $criteria = [
             'Group 1' => [
-                'Has title' => 1
+                'Has title' => 1,
             ],
             'Group 2' => [
-                'Has references' => 1
+                'Has references' => 1,
             ],
         ];
 
@@ -113,7 +116,6 @@ class generator_test extends advanced_testcase {
         $item = $items[$itemids[0]];
         $this->assertEquals(1, $item['score']);
         $this->assertEquals('Has references', $item['definition']);
-
     }
 
     /**
@@ -137,15 +139,22 @@ class generator_test extends advanced_testcase {
         $description = 'My first checklist';
         $criteria = [
             'Group 1' => [
-                'Has title' => 1
+                'Has title' => 1,
             ],
             'Group 2' => [
-                'Has references' => 1
+                'Has references' => 1,
             ],
         ];
 
         $this->setUser($user);
-        $controller = $checklistgenerator->create_instance($context, 'mod_assign', 'submission', 'benchmarks', $description, $criteria);
+        $controller = $checklistgenerator->create_instance(
+            $context,
+            'mod_assign',
+            'submission',
+            'benchmarks',
+            $description,
+            $criteria
+        );
 
         // Valid criterion and item.
         $result = $checklistgenerator->get_item_and_criterion_for_values($controller, 'Group 1', 1);
@@ -231,12 +240,18 @@ class generator_test extends advanced_testcase {
         $group1 = $checklistgenerator->get_item_and_criterion_for_values($controller, 'Group 1', 1);
         $this->assertIsArray($result['groups'][$group1['criterion']->id]);
         $this->assertArrayHasKey($group1['item']->id, $result['groups'][$group1['criterion']->id]['items']);
-        $this->assertEquals('This is the first comment', $result['groups'][$group1['criterion']->id]['items'][$group1['item']->id]['remark']);
+        $this->assertEquals(
+            'This is the first comment',
+            $result['groups'][$group1['criterion']->id]['items'][$group1['item']->id]['remark']
+        );
 
         $group2 = $checklistgenerator->get_item_and_criterion_for_values($controller, 'Group 2', 1);
         $this->assertIsArray($result['groups'][$group2['criterion']->id]);
         $this->assertArrayHasKey($group2['item']->id, $result['groups'][$group2['criterion']->id]['items']);
-        $this->assertEquals('This is the second comment', $result['groups'][$group2['criterion']->id]['items'][$group2['item']->id]['remark']);
+        $this->assertEquals(
+            'This is the second comment',
+            $result['groups'][$group2['criterion']->id]['items'][$group2['item']->id]['remark']
+        );
     }
 
     /**
@@ -276,11 +291,17 @@ class generator_test extends advanced_testcase {
         $group1 = $checklistgenerator->get_item_and_criterion_for_values($controller, 'Group 1', 1);
         $this->assertIsArray($result['groups'][$group1['criterion']->id]);
         $this->assertArrayHasKey($group1['item']->id, $result['groups'][$group1['criterion']->id]['items']);
-        $this->assertEquals('This is the first comment', $result['groups'][$group1['criterion']->id]['items'][$group1['item']->id]['remark']);
+        $this->assertEquals(
+            'This is the first comment',
+            $result['groups'][$group1['criterion']->id]['items'][$group1['item']->id]['remark']
+        );
 
         $group2 = $checklistgenerator->get_item_and_criterion_for_values($controller, 'Group 2', 1);
         $this->assertIsArray($result['groups'][$group2['criterion']->id]);
         $this->assertArrayHasKey($group2['item']->id, $result['groups'][$group2['criterion']->id]['items']);
-        $this->assertEquals('This is the second comment', $result['groups'][$group2['criterion']->id]['items'][$group2['item']->id]['remark']);
+        $this->assertEquals(
+            'This is the second comment',
+            $result['groups'][$group2['criterion']->id]['items'][$group2['item']->id]['remark']
+        );
     }
 }

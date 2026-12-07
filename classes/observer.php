@@ -5,10 +5,16 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 namespace gradingform_benchmarks;
-
-defined('MOODLE_INTERNAL') || die();
 
 /**
  * Event observers for gradingform_benchmarks.
@@ -34,8 +40,8 @@ class observer {
      * these to 0 and writes grade 0.00 — but that grade is then invisible to
      * Moodle's reopen logic.
      *
-     * This observer catches that exact case and calls process_add_attempt()
-     * itself. It guards against every adjacent hazard:
+     * This observer catches that exact case and adds the attempt itself.
+     * It guards against every adjacent hazard:
      *   - Non-zero grades below gradepass → already handled by core; skip.
      *   - attemptreopenmethod != UNTILPASS → assessor or none; skip.
      *   - Non-benchmarks assignments → skip.
@@ -67,8 +73,8 @@ class observer {
             return;
         }
 
-        // FIX-BM-ZEROGRADE (v1.2.34): use assign_proxy so process_add_attempt()
-        // is accessible even when Moodle declares it protected in locallib.php.
+        // FIX-BM-ZEROGRADE (v1.2.34): use assign_proxy so the protected add-attempt code
+        // in locallib.php can be called from this observer.
         $assign   = new \gradingform_benchmarks\local\assign_proxy($context, $cm, $course);
         $instance = $assign->get_instance();
 

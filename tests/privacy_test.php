@@ -22,6 +22,7 @@ require_once(__DIR__ . '/helper_trait.php');
 
 use core_privacy\local\request\writer;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(privacy\provider::class)]
 /**
  * Privacy provider tests.
  *
@@ -31,7 +32,6 @@ use core_privacy\local\request\writer;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \gradingform_benchmarks\privacy\provider
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(privacy\provider::class)]
 final class privacy_test extends \core_privacy\tests\provider_testcase {
     use helper_trait;
 

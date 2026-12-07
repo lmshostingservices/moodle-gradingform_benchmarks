@@ -1,5 +1,4 @@
 <?php
-
 // This file is part of Moodle - http://moodle.org/
 //
 // Moodle is free software: you can redistribute it and/or modify
@@ -30,40 +29,43 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once("HTML/QuickForm/input.php");
 
+/**
+ * Form element for editing a checklist (benchmarks) definition.
+ *
+ * Method names follow the PEAR HTML_QuickForm API this element extends.
+ *
+ * @package    gradingform_benchmarks
+ * @copyright  2012 Open LMS (https://www.openlms.net)
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class MoodleQuickForm_checklisteditor extends HTML_QuickForm_input {
-    /** Help message */
-    public $_helpbutton = '';
-    /** Stores the result of the last validation: null - undefined, false - no errors, string - error(s) text */
+    /** @var string Help message (property name defined by the QuickForm element API). */
+    public $_helpbutton = ''; // phpcs:ignore PSR2.Classes.PropertyDeclaration.Underscore
+    /** @var string|bool|null Result of the last validation: null - undefined, false - no errors, string - error(s) text */
     protected $validationerrors = null;
-    /** If element has already been validated **/
+    /** @var bool If element has already been validated **/
     protected $wasvalidated = false;
-    /** If non-submit (JS) button was pressed: null - unknown, true/false - button was/wasn't pressed */
+    /** @var bool|null If non-submit (JS) button was pressed: null - unknown, true/false - button was/wasn't pressed */
     protected $nonjsbuttonpressed = false;
-    /** Message to display in front of the editor (that there exist grades on this checklist being edited) */
+    /** @var int|bool Message to display in front of the editor (that there exist grades on this checklist being edited) */
     protected $regradeconfirmation = false;
-
-    function __construct($elementName=null, $elementLabel=null, $attributes=null) {
-        parent::__construct($elementName, $elementLabel, $attributes);
-    }
 
     /**
      * Set html for help button
      *
-     * @access public
-     * @param array $helpbuttonargs array of arguments to make a help button
+     * @param array $args array of arguments to make a help button
      * @param string $function function name to call to get html
      */
-    public function setHelpButton($helpbuttonargs, $function='helpbutton'){
+    public function setHelpButton($args, $function = 'helpbutton') { // phpcs:ignore moodle.NamingConventions.ValidFunctionName
         debugging('component setHelpButton() is not used any more, please use $mform->setHelpButton() instead');
     }
 
     /**
      * Get html for help button
      *
-     * @access   public
      * @return  string html for help button
      */
-    public function getHelpButton() {
+    public function getHelpButton() { // phpcs:ignore moodle.NamingConventions.ValidFunctionName
         return $this->_helpbutton;
     }
 
@@ -72,7 +74,7 @@ class MoodleQuickForm_checklisteditor extends HTML_QuickForm_input {
      *
      * @return string
      */
-    public function getElementTemplateType() {
+    public function getElementTemplateType() { // phpcs:ignore moodle.NamingConventions.ValidFunctionName
         return 'default';
     }
 
@@ -92,31 +94,38 @@ class MoodleQuickForm_checklisteditor extends HTML_QuickForm_input {
      *
      * @return string
      */
-    public function toHtml() {
+    public function toHtml() { // phpcs:ignore moodle.NamingConventions.ValidFunctionName
         global $PAGE;
         $html = $this->_getTabs();
         $renderer = $PAGE->get_renderer('gradingform_benchmarks');
         $data = $this->prepare_data(null, $this->wasvalidated);
         if (!$this->_flagFrozen) {
             $mode = gradingform_benchmarks_controller::DISPLAY_EDIT_FULL;
-            $module = array('name'=>'gradingform_benchmarkseditor', 'fullpath'=>'/grade/grading/form/benchmarks/js/checklisteditor.js',
-                'strings' => array(array('confirmdeletegroup', 'gradingform_benchmarks'), array('confirmdeleteitem', 'gradingform_benchmarks'),
-                    array('groupempty', 'gradingform_benchmarks'), array('itemempty', 'gradingform_benchmarks'), ['maxlengthalert', 'gradingform_benchmarks']
-                ));
+            $module = [
+                'name' => 'gradingform_benchmarkseditor',
+                'fullpath' => '/grade/grading/form/benchmarks/js/checklisteditor.js',
+                'strings' => [
+                    ['confirmdeletegroup', 'gradingform_benchmarks'],
+                    ['confirmdeleteitem', 'gradingform_benchmarks'],
+                    ['groupempty', 'gradingform_benchmarks'],
+                    ['itemempty', 'gradingform_benchmarks'],
+                    ['maxlengthalert', 'gradingform_benchmarks'],
+                ],
+            ];
             $PAGE->requires->js_init_call(
                 'M.gradingform_benchmarkseditor.init',
-                array(
+                [
                     [
                         'name' => $this->getName(),
                         'grouptemplate' => $renderer->group_template($mode, $data['options'], $this->getName()),
                         'itemtemplate' => $renderer->item_template($mode, $data['options'], $this->getName()),
                     ],
-                ),
+                ],
                 true,
                 $module
             );
         } else {
-            // Checklist is frozen, no javascript needed
+            // Checklist is frozen, no javascript needed.
             if ($this->_persistantFreeze) {
                 $mode = gradingform_benchmarks_controller::DISPLAY_EDIT_FROZEN;
             } else {
@@ -157,16 +166,16 @@ class MoodleQuickForm_checklisteditor extends HTML_QuickForm_input {
             $this->nonjsbuttonpressed = false;
         }
         $totalscore = 0;
-        $errors = array();
-        $return = array('groups' => array(), 'options' => gradingform_benchmarks_controller::get_default_options());
+        $errors = [];
+        $return = ['groups' => [], 'options' => gradingform_benchmarks_controller::get_default_options()];
         if (!isset($value['groups'])) {
-            $value['groups'] = array();
+            $value['groups'] = [];
             $errors['err_nogroups'] = 1;
         }
-        // If options are present in $value, replace default values with submitted values
+        // If options are present in $value, replace default values with submitted values.
         if (!empty($value['options'])) {
             foreach (array_keys($return['options']) as $option) {
-                // Special treatment for checkboxes
+                // Special treatment for checkboxes.
                 if (!empty($value['options'][$option])) {
                     $return['options'][$option] = $value['options'][$option];
                 } else {
@@ -175,7 +184,7 @@ class MoodleQuickForm_checklisteditor extends HTML_QuickForm_input {
             }
         }
         if (is_array($value)) {
-            // For other array keys of $value no special treatmeant neeeded, copy them to return value as is
+            // For other array keys of $value no special treatmeant neeeded, copy them to return value as is.
             foreach (array_keys($value) as $key) {
                 if ($key != 'options' && $key != 'groups') {
                     $return[$key] = $value[$key];
@@ -183,38 +192,38 @@ class MoodleQuickForm_checklisteditor extends HTML_QuickForm_input {
             }
         }
 
-        // Iterate through groups
+        // Iterate through groups.
         $lastaction = null;
         $lastid = null;
         foreach ($value['groups'] as $id => $group) {
             if ($id == 'addgroup') {
                 $id = $this->get_next_id(array_keys($value['groups']));
-                $group = array('description' => '', 'items' => array());
+                $group = ['description' => '', 'items' => []];
                 $i = 0;
 
-                // Score is 1 by default
-                $group['items']['NEWID'.($i++)]['score'] = 1;
+                // Score is 1 by default.
+                $group['items']['NEWID' . ($i++)]['score'] = 1;
 
-                // Add more items so there are at least 3 in the new group. Score is 1 by default
-                for ($i= $i; $i < 3; $i++) {
-                    $group['items']['NEWID'.$i]['score'] = 1;
+                // Add more items so there are at least 3 in the new group. Score is 1 by default.
+                for ($i = $i; $i < 3; $i++) {
+                    $group['items']['NEWID' . $i]['score'] = 1;
                 }
-                // Set other necessary fields (definition) for the items in the new group
+                // Set other necessary fields (definition) for the items in the new group.
                 foreach (array_keys($group['items']) as $i) {
                     $group['items'][$i]['definition'] = '';
                 }
                 $this->nonjsbuttonpressed = true;
             }
-            $items = array();
+            $items = [];
             $maxscore = null;
             if (array_key_exists('items', $group)) {
                 foreach ($group['items'] as $itemid => $item) {
                     if ($itemid == 'additem') {
                         $itemid = $this->get_next_id(array_keys($group['items']));
-                        $item = array(
+                        $item = [
                             'definition' => '',
                             'score' => 1,
-                        );
+                        ];
                         $this->nonjsbuttonpressed = true;
                     }
                     if (!array_key_exists('delete', $item)) {
@@ -227,7 +236,10 @@ class MoodleQuickForm_checklisteditor extends HTML_QuickForm_input {
                                 $errors['err_definitionmax'] = 1;
                                 $item['error_definition'] = true;
                             }
-                            if (!preg_match('#^[\+]?\d*$#', trim($item['score'])) && !preg_match('#^[\+]?\d*[\.,]\d+$#', trim($item['score']))) {
+                            if (
+                                !preg_match('#^[\+]?\d*$#', trim($item['score']))
+                                &&  !preg_match('#^[\+]?\d*[\.,]\d+$#', trim($item['score']))
+                            ) {
                                 // TODO why we can't allow negative score for checklist?
                                 $errors['err_scoreformat'] = 1;
                                 $item['error_score'] = true;
@@ -245,7 +257,7 @@ class MoodleQuickForm_checklisteditor extends HTML_QuickForm_input {
                     }
                 }
 
-                // Sortorder for items
+                // Sortorder for items.
                 $itemsortorder = 1;
                 foreach (array_keys($items) as $itemid) {
                     $items[$itemid]['sortorder'] = $itemsortorder++;
@@ -297,16 +309,16 @@ class MoodleQuickForm_checklisteditor extends HTML_QuickForm_input {
             $errors['err_totalscore'] = 1;
         }
 
-        // Add sort order field to groups
+        // Add sort order field to groups.
         $csortorder = 1;
         foreach (array_keys($return['groups']) as $id) {
             $return['groups'][$id]['sortorder'] = $csortorder++;
         }
 
-        // Create validation error string (if needed)
+        // Create validation error string (if needed).
         if ($withvalidation) {
             if (count($errors)) {
-                $rv = array();
+                $rv = [];
                 foreach ($errors as $error => $v) {
                     $rv[] = get_string($error, 'gradingform_benchmarks');
                 }
@@ -332,7 +344,7 @@ class MoodleQuickForm_checklisteditor extends HTML_QuickForm_input {
                 $maxid = (int)$matches[1];
             }
         }
-        return 'NEWID'.($maxid+1);
+        return 'NEWID' . ($maxid + 1);
     }
 
 
@@ -371,12 +383,12 @@ class MoodleQuickForm_checklisteditor extends HTML_QuickForm_input {
      * Prepares the data for saving
      * @see prepare_data()
      *
-     * @param array $submitValues
+     * @param array $submitvalues
      * @param boolean $assoc
      * @return array
      */
-    public function exportValue(&$submitValues, $assoc = false) {
-        $value =  $this->prepare_data($this->_findValue($submitValues));
+    public function exportValue(&$submitvalues, $assoc = false) { // phpcs:ignore moodle.NamingConventions.ValidFunctionName
+        $value = $this->prepare_data($this->_findValue($submitvalues));
         return $this->_prepareValue($value, $assoc);
     }
 }

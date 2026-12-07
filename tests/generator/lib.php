@@ -180,7 +180,6 @@ class gradingform_benchmarks_generator extends component_generator_base {
                     'checked' => $checked,
                 ];
             }
-
         }
 
         return $result;
@@ -197,10 +196,10 @@ class gradingform_benchmarks_generator extends component_generator_base {
     public function get_test_checklist(context $context, string $component, string $area): gradingform_benchmarks_controller {
         $criteria = [
             'Group 1' => [
-                'Has title' => 1
+                'Has title' => 1,
             ],
             'Group 2' => [
-                'Has references' => 1
+                'Has references' => 1,
             ],
         ];
 
@@ -212,10 +211,10 @@ class gradingform_benchmarks_generator extends component_generator_base {
      *
      * @param gradingform_benchmarks_controller $controller
      * @param int $itemid
-     * @param float $spellingscore
-     * @param string $spellingremark
-     * @param float $picturescore
-     * @param string $pictureremark
+     * @param float $group1itemcheck
+     * @param string $group1itemremark
+     * @param float $group2itemcheck
+     * @param string $group2itemremark
      * @return array
      */
     public function get_test_form_data(

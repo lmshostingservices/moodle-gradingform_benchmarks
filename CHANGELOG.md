@@ -1,3 +1,19 @@
+## [v1.2.43] - 2026-12-07
+
+Code-quality release: passes Moodle's plugin checks (coding style, documentation comments,
+stylesheet, templates). No changes to features or settings.
+
+### Fixed
+- Installs cleanly on PHP 8.4 (Moodle 5.0 and later): two navigation methods declared an implicitly
+  nullable parameter, which PHP 8.4 reports as deprecated and Moodle's installer treats as an error.
+- A grade of 0 under "Reopen until pass" now opens the next attempt even when the grade is saved
+  without a form post (for example from the grading panel or a web service). It previously failed
+  with "A required parameter (sesskey) was missing".
+- The grading panel's per-item points are kept in a valid data-score attribute, and its example
+  template data is valid JSON.
+- The editor's delete icons are image files in pix/ instead of inline data: URLs, and the stylesheet
+  no longer uses !important.
+
 ## [v1.2.42] - 2026-10-14
 
 ### Added

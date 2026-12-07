@@ -22,7 +22,7 @@ global $CFG;
 require_once($CFG->dirroot . '/mod/assign/locallib.php');
 
 /**
- * Thin subclass of assign that promotes process_add_attempt() to public.
+ * Thin subclass of assign that exposes its add-attempt logic to the observer.
  *
  * In some Moodle versions process_add_attempt() is declared protected, which
  * means external code (e.g. an event observer) cannot call it directly.
@@ -31,19 +31,24 @@ require_once($CFG->dirroot . '/mod/assign/locallib.php');
  *
  * FIX-BM-ZEROGRADE (v1.2.34): replaces the direct $assign->process_add_attempt()
  * call in observer.php that caused "Call to protected method" exceptions.
+ *
  * @package    gradingform_benchmarks
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class assign_proxy extends \assign {
     /**
-     * Re-expose process_add_attempt() as public so external callers can use it
-     * regardless of which Moodle version declared it protected.
+     * Add a new attempt for a user, from code that is not handling a form post.
+     *
+     * Calls add_attempt() rather than process_add_attempt(): the latter also requires a
+     * sesskey in the request, which an event observer cannot rely on (grades saved through
+     * web services, the grading panel or scheduled tasks carry none), so the reopen failed
+     * there. add_attempt() still checks the mod/assign:grade capability.
      *
      * @param int $userid
      * @return bool
      */
     public function add_attempt_for_user(int $userid): bool {
-        return $this->process_add_attempt($userid);
+        return $this->add_attempt($userid);
     }
 }

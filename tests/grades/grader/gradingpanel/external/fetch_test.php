@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace gradingform_benchmarks\grades\grader\gradingpanel\external;
 
@@ -26,6 +26,7 @@ use core_external\external_api;
 use mod_forum\local\entities\forum as forum_entity;
 use moodle_exception;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(fetch::class)]
 /**
  * Unit tests for core_grades\component_gradeitems;
  *
@@ -33,11 +34,13 @@ use moodle_exception;
  * @category   test
  * @copyright  Copyright (c) 2023 Open LMS (https://www.openlms.net)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * 
+ *
+ * @covers     \gradingform_benchmarks\grades\grader\gradingpanel\external\fetch
  */
-class fetch_test extends advanced_testcase {
+final class fetch_test extends advanced_testcase {
     protected function setUp(): void {
         global $CFG;
+        parent::setUp();
     }
 
     /**
@@ -228,8 +231,15 @@ class fetch_test extends advanced_testcase {
 
     /**
      * Executes and performs all the assertions of the fetch method with the given parameters.
+     *
+     * @param \mod_forum\local\entities\forum $forum
+     * @param \gradingform_benchmarks_controller $controller
+     * @param \stdClass $definition
+     * @param \stdClass $fetcheruser
+     * @param \stdClass $grader
+     * @param \stdClass $gradeduser
      */
-    private function execute_and_assert_fetch ($forum, $controller, $definition, $fetcheruser, $grader, $gradeduser) {
+    private function execute_and_assert_fetch($forum, $controller, $definition, $fetcheruser, $grader, $gradeduser) {
         $generator = \testing_util::get_data_generator();
         $checklistgenerator = $generator->get_plugin_generator('gradingform_benchmarks');
 
@@ -319,7 +329,6 @@ class fetch_test extends advanced_testcase {
                 $this->assertArrayHasKey('score', $item);
                 $this->assertEquals($sourceitem['score'], $item['score']);
             }
-
         }
 
         $this->assertEquals(false, $criteria[0]['items'][0]['checked']);

@@ -16,6 +16,8 @@
 
 namespace gradingform_benchmarks;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(tga\training_component::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(external\get_unit::class)]
 /**
  * training.gov.au fetch tests (no network: parsing, validation, caching, web service access).
  *
@@ -26,8 +28,6 @@ namespace gradingform_benchmarks;
  * @covers     \gradingform_benchmarks\tga\training_component
  * @covers     \gradingform_benchmarks\external\get_unit
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(tga\training_component::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(external\get_unit::class)]
 final class tga_test extends \advanced_testcase {
     /**
      * Unit text published as HTML paragraphs and list items is parsed, keeping PC codes.

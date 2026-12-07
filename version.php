@@ -19,7 +19,7 @@
  *
  * @package    gradingform_benchmarks
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 // This file is part of Moodle - http://moodle.org/
@@ -33,7 +33,7 @@ defined('MOODLE_INTERNAL') || die();
 $plugin->component = 'gradingform_benchmarks';
 
 // Version above official plugin to prevent Moodle "updates".
-$plugin->version   = 2026101402;   // 2026-10-14, v1.2.42.
+$plugin->version   = 2026120700; // Released 7 December 2026 as 1.2.43.
 
 // Minimum Moodle version required: 4.2 (the grading panel web services use the core_external API).
 $plugin->requires  = 2023042400;
@@ -42,5 +42,4 @@ $plugin->requires  = 2023042400;
 $plugin->supported = [402, 503];
 
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.2.42';
-
+$plugin->release   = '1.2.43';

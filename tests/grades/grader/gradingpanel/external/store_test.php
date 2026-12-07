@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace gradingform_benchmarks\grades\grader\gradingpanel\external;
 
@@ -25,6 +25,7 @@ use core_external\external_api;
 use mod_forum\local\entities\forum as forum_entity;
 use moodle_exception;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(store::class)]
 /**
  * Unit tests for core_grades\component_gradeitems;
  *
@@ -32,11 +33,13 @@ use moodle_exception;
  * @category   test
  * @copyright  Copyright (c) 2023 Open LMS (https://www.openlms.net)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * 
+ *
+ * @covers     \gradingform_benchmarks\grades\grader\gradingpanel\external\store
  */
-class store_test extends advanced_testcase {
+final class store_test extends advanced_testcase {
     protected function setUp(): void {
         global $CFG;
+        parent::setUp();
     }
 
     /**
@@ -204,7 +207,6 @@ class store_test extends advanced_testcase {
                 $this->assertArrayHasKey('score', $item);
                 $this->assertEquals($sourceitem['score'], $item['score']);
             }
-
         }
 
         $this->assertEquals(false, $criteria[0]['items'][0]['checked']);

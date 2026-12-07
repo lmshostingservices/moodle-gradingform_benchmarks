@@ -1,5 +1,4 @@
 <?php
-
 // This file is part of Moodle - http://moodle.org/
 //
 // Moodle is free software: you can redistribute it and/or modify
@@ -26,7 +25,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-require_once(dirname(dirname(dirname(dirname(dirname(__FILE__))))).'/config.php');
+require_once(dirname(dirname(dirname(dirname(dirname(__FILE__))))) . '/config.php');
 require_once($CFG->dirroot . '/grade/grading/form/benchmarks/lib.php');
 require_once($CFG->dirroot . '/grade/grading/form/benchmarks/edit_form.php');
 require_once($CFG->dirroot . '/grade/grading/lib.php');
@@ -35,15 +34,15 @@ $areaid = required_param('areaid', PARAM_INT);
 
 $manager = get_grading_manager($areaid);
 
-list($context, $course, $cm) = get_context_info_array($manager->get_context()->id);
+[$context, $course, $cm] = get_context_info_array($manager->get_context()->id);
 
 require_login($course, true, $cm);
 require_capability('moodle/grade:managegradingforms', $context);
 
-// Check unlock status
+// Check unlock status.
 if (class_exists('\gradingform_benchmarks\unlock_verifier')) {
     if (!\gradingform_benchmarks\unlock_verifier::is_unlocked()) {
-        $PAGE->set_url(new moodle_url('/grade/grading/form/benchmarks/edit.php', array('areaid' => $areaid)));
+        $PAGE->set_url(new moodle_url('/grade/grading/form/benchmarks/edit.php', ['areaid' => $areaid]));
         $PAGE->set_title(get_string('pluginname', 'gradingform_benchmarks'));
         $PAGE->set_heading(get_string('pluginname', 'gradingform_benchmarks'));
         echo $OUTPUT->header();
@@ -62,11 +61,17 @@ if (class_exists('\gradingform_benchmarks\unlock_verifier')) {
 
 $controller = $manager->get_controller('benchmarks');
 
-$PAGE->set_url(new moodle_url('/grade/grading/form/benchmarks/edit.php', array('areaid' => $areaid)));
+$PAGE->set_url(new moodle_url('/grade/grading/form/benchmarks/edit.php', ['areaid' => $areaid]));
 $PAGE->set_title(get_string('definechecklist', 'gradingform_benchmarks'));
 $PAGE->set_heading(get_string('definechecklist', 'gradingform_benchmarks'));
 
-$mform = new gradingform_benchmarks_editchecklist(null, array('areaid' => $areaid, 'context' => $context, 'allowdraft' => !$controller->has_active_instances()), 'post', '', array('class' => 'gradingform_benchmarks_editform'));
+$mform = new gradingform_benchmarks_editchecklist(
+    null,
+    ['areaid' => $areaid, 'context' => $context, 'allowdraft' => !$controller->has_active_instances()],
+    'post',
+    '',
+    ['class' => 'gradingform_benchmarks_editform']
+);
 $data = $controller->get_definition_for_editing(true);
 $returnurl = optional_param('returnurl', $manager->get_management_url(), PARAM_LOCALURL);
 $data->returnurl = $returnurl;
@@ -74,7 +79,7 @@ $mform->set_data($data);
 if ($mform->is_cancelled()) {
     redirect($returnurl);
 } else if ($mform->is_submitted() && $mform->is_validated() && !$mform->need_confirm_regrading($controller)) {
-    // Everything ok, validated, re-grading confirmed if needed. Make changes to the checklist
+    // Everything ok, validated, re-grading confirmed if needed. Make changes to the checklist.
     $controller->update_definition($mform->get_data());
     redirect($returnurl);
 }

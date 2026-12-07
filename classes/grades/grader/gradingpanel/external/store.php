@@ -22,9 +22,11 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace gradingform_benchmarks\grades\grader\gradingpanel\external;
+
+defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 
@@ -32,13 +34,13 @@ use coding_exception;
 use context;
 use core_grades\component_gradeitem as gradeitem;
 use core_grades\component_gradeitems;
-// Moodle patch INT-19461: Add missing core_external imports
+// Moodle patch INT-19461: Add missing core_external imports.
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use moodle_exception;
-require_once($CFG->dirroot.'/grade/grading/form/benchmarks/lib.php');
+require_once($CFG->dirroot . '/grade/grading/form/benchmarks/lib.php');
 
 /**
  * Web services relating to storing of a checklist for the grading panel.
@@ -83,7 +85,7 @@ class store extends external_api {
                 false
             ),
             'formdata' => new external_value(
-                PARAM_RAW, // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW validated by the consuming code.
                 'The serialised form data representing the grade',
                 VALUE_REQUIRED
             ),
@@ -97,15 +99,21 @@ class store extends external_api {
      * @param int $contextid
      * @param string $itemname
      * @param int $gradeduserid
-     * @param string $formdata
      * @param bool $notifyuser
+     * @param string $formdata
      * @return array
      * @throws coding_exception
      * @throws moodle_exception
      * @since Moodle 3.8
      */
-    public static function execute(string $component, int $contextid, string $itemname, int $gradeduserid, bool $notifyuser,
-                                   string $formdata): array {
+    public static function execute(
+        string $component,
+        int $contextid,
+        string $itemname,
+        int $gradeduserid,
+        bool $notifyuser,
+        string $formdata
+    ): array {
         global $USER;
 
         [

@@ -73,7 +73,9 @@ class gradingform_benchmarks_admin_form extends moodleform {
         $mform->addElement('text', 'tga_username', get_string('tgausername', 'gradingform_benchmarks'), ['size' => 40]);
         $mform->setType('tga_username', PARAM_TEXT);
         $mform->addElement('passwordunmask', 'tga_password', get_string('tgapassword', 'gradingform_benchmarks'), ['size' => 40]);
-        $mform->setType('tga_password', PARAM_RAW_TRIMMED); // pipeline-ignore: PARAM_RAW — a password must be stored exactly as typed; it is never output, only sent to training.gov.au inside an XML-escaped header.
+        // The password must be stored exactly as typed; it is never output, only sent to training.gov.au
+        // inside an XML-escaped header.
+        $mform->setType('tga_password', PARAM_RAW_TRIMMED); // Pipeline-ignore: PARAM_RAW password kept exactly as typed.
 
         $this->add_action_buttons(false);
     }

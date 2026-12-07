@@ -22,9 +22,11 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace gradingform_benchmarks\grades\grader\gradingpanel\external;
+
+defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 
@@ -32,7 +34,7 @@ use coding_exception;
 use context;
 use core_grades\component_gradeitem as gradeitem;
 use core_grades\component_gradeitems;
-// Moodle patch INT-19461: Add missing core_external imports
+// Moodle patch INT-19461: Add missing core_external imports.
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
@@ -42,7 +44,7 @@ use core_external\external_warnings;
 use core_external\util;
 use stdClass;
 use moodle_exception;
-require_once($CFG->dirroot.'/grade/grading/form/benchmarks/lib.php');
+require_once($CFG->dirroot . '/grade/grading/form/benchmarks/lib.php');
 
 /**
  * Web services relating to fetching of a checklist for the grading panel.
@@ -144,6 +146,7 @@ class fetch extends external_api {
      *
      * @param gradeitem $gradeitem
      * @param stdClass $gradeduser
+     * @param bool $isgrading Whether the current user is grading someone else.
      * @return array
      */
     public static function get_fetch_data(gradeitem $gradeitem, stdClass $gradeduser, bool $isgrading = true): array {
@@ -256,7 +259,7 @@ class fetch extends external_api {
                     return $result;
                 };
                 $result['items'] = array_map($itemmapper, $criterion['items']);
-                if ($templateoptions->showgroupfeedback && !empty($fillings['groups'][$criterion['id']]['items'][0])){
+                if ($templateoptions->showgroupfeedback && !empty($fillings['groups'][$criterion['id']]['items'][0])) {
                     $groupfeedbackfill = $fillings['groups'][$criterion['id']]['items'][0];
                     $result['groupfeedback'] = self::get_formatted_text(
                         $context,
@@ -321,26 +324,52 @@ class fetch extends external_api {
                 'criteria' => new external_multiple_structure(
                     new external_single_structure([
                         'id' => new external_value(PARAM_INT, 'ID of the Criteria'),
-                        'description' => new external_value(PARAM_RAW, 'Description of the Criteria'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
-                        'groupfeedback' => new external_value(PARAM_RAW, 'Group feedback', VALUE_OPTIONAL), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
+                        'description' => new external_value(
+                            PARAM_RAW, // Pipeline-ignore: PARAM_RAW validated by the consuming code.
+                            'Description of the Criteria'
+                        ),
+                        'groupfeedback' => new external_value(
+                            PARAM_RAW, // Pipeline-ignore: PARAM_RAW validated by the consuming code.
+                            'Group feedback',
+                            VALUE_OPTIONAL
+                        ),
                         'maxgrouppoints' => new external_value(PARAM_INT, 'Maximum number of criterion points', VALUE_OPTIONAL),
                         'grouppoints' => new external_value(PARAM_INT, 'Criterion points', VALUE_OPTIONAL),
                         'items' => new external_multiple_structure(new external_single_structure([
                             'id' => new external_value(PARAM_INT, 'ID of item'),
                             'criterionid' => new external_value(PARAM_INT, 'ID of the criterion this matches to'),
-                            'score' => new external_value(PARAM_RAW, 'What this item is worth'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
-                            'definition' => new external_value(PARAM_RAW, 'Definition of the item'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
+                            'score' => new external_value(
+                                PARAM_RAW, // Pipeline-ignore: PARAM_RAW validated by the consuming code.
+                                'What this item is worth'
+                            ),
+                            'definition' => new external_value(
+                                PARAM_RAW, // Pipeline-ignore: PARAM_RAW validated by the consuming code.
+                                'Definition of the item'
+                            ),
                             'checked' => new external_value(PARAM_BOOL, 'Selected flag'),
-                            'remark' => new external_value(PARAM_RAW, 'Any remarks for this criterion for the user being assessed', VALUE_OPTIONAL), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
+                            'remark' => new external_value(
+                                PARAM_RAW, // Pipeline-ignore: PARAM_RAW validated by the consuming code.
+                                'Any remarks for this criterion for the user being assessed',
+                                VALUE_OPTIONAL
+                            ),
                         ])),
                     ])
                 ),
                 'maxpoints' => new external_value(PARAM_INT, 'Maximum number of points for all criteria', VALUE_OPTIONAL),
                 'points' => new external_value(PARAM_INT, 'Points obtained for all criteria', VALUE_OPTIONAL),
                 'timecreated' => new external_value(PARAM_INT, 'The time that the grade was created'),
-                'usergrade' => new external_value(PARAM_RAW, 'Current user grade'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
-                'maxgrade' => new external_value(PARAM_RAW, 'Max possible grade'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
-                'gradedby' => new external_value(PARAM_RAW, 'The assumed grader of this grading instance'), // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
+                'usergrade' => new external_value(
+                    PARAM_RAW, // Pipeline-ignore: PARAM_RAW validated by the consuming code.
+                    'Current user grade'
+                ),
+                'maxgrade' => new external_value(
+                    PARAM_RAW, // Pipeline-ignore: PARAM_RAW validated by the consuming code.
+                    'Max possible grade'
+                ),
+                'gradedby' => new external_value(
+                    PARAM_RAW, // Pipeline-ignore: PARAM_RAW validated by the consuming code.
+                    'The assumed grader of this grading instance'
+                ),
                 'timemodified' => new external_value(PARAM_INT, 'The time that the grade was last updated'),
             ]),
             'warnings' => new external_warnings(),
@@ -357,7 +386,13 @@ class fetch extends external_api {
      * @param int $format The input format of the string
      * @return string
      */
-    protected static function get_formatted_text(context $context, int $definitionid, string $filearea, string $text, int $format): string {
+    protected static function get_formatted_text(
+        context $context,
+        int $definitionid,
+        string $filearea,
+        string $text,
+        int $format
+    ): string {
         $formatoptions = [
             'noclean' => false,
             'trusted' => false,

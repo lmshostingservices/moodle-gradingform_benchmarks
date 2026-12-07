@@ -23,8 +23,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Defines benchmarks restore structures.
  *
@@ -35,11 +33,11 @@ class restore_gradingform_benchmarks_plugin extends restore_gradingform_plugin {
     /**
      * Declares the benchmarks XML paths attached to the form definition element
      *
-     * @return array of {@link restore_path_element}
+     * @return array of {@see \restore_path_element}
      */
     protected function define_definition_plugin_structure() {
 
-        $paths = array();
+        $paths = [];
 
         $paths[] = new restore_path_element(
             'gradingform_benchmarks_group',
@@ -57,11 +55,11 @@ class restore_gradingform_benchmarks_plugin extends restore_gradingform_plugin {
     /**
      * Declares the benchmarks XML paths attached to the form instance element
      *
-     * @return array of {@link restore_path_element}
+     * @return array of {@see \restore_path_element}
      */
     protected function define_instance_plugin_structure() {
 
-        $paths = array();
+        $paths = [];
 
         $paths[] = new restore_path_element(
             'gradingform_benchmarks_filling',

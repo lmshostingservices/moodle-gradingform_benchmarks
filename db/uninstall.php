@@ -29,8 +29,6 @@
  * @copyright  2026 LMS-Labs
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Called by Moodle when the plugin is uninstalled via the plugin manager.
  *

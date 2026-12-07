@@ -50,11 +50,11 @@
                         "definition": "Great work!",
                         "remark": "That's great!"
                     }
-                ],
+                ]
             }
         ],
         "numitems": 10,
-        "numitemschecked": 5,
+        "numitemschecked": 5
     }
 }}
 <form id="gradingform_benchmarks-{{uniqid}}">
@@ -88,14 +88,12 @@
                                    name="advancedgrading[groups][{{criterionid}}][items][{{id}}][id]"
                                    id="advancedgrading-groups-{{criterionid}}-items-{{id}}-id-input"
                                    value="{{id}}"
-                                   score="{{score}}"
+                                   data-score="{{score}}"
                                 {{#checked}}
-                                   aria-checked="true"
                                    tabindex="0"
                                    checked
                                 {{/checked}}
                                 {{^checked}}
-                                   aria-checked="false"
                                    tabindex="-1"
                                 {{/checked}}
                             >
@@ -157,16 +155,16 @@
 {{#js}}
     require(['core/auto_rows', 'jquery'], function(AutoRows, $) {
         AutoRows.init(document.getElementById('gradingform_benchmarks-{{uniqid}}'));
-        $('.form-check-input.item').change(function () {
+        $('.form-check-input.item').change(function() {
             let criterion = $(this).closest('.criterion');
             let grouppoints = 0;
             criterion.find('.form-check-input.item:checked').each(function() {
-                grouppoints += parseInt($(this).attr('score'), 10) || 0;
+                grouppoints += parseInt($(this).attr('data-score'), 10) || 0;
             });
             criterion.find('.pointsgroup').find('.scoredpoints').text(grouppoints);
             let totalpoints = 0;
             $('.form-check-input.item:checked').each(function() {
-                totalpoints += parseInt($(this).attr('score'), 10) || 0;
+                totalpoints += parseInt($(this).attr('data-score'), 10) || 0;
             });
             $('#pointstotals').find('.scoredpoints').text(totalpoints);
         });

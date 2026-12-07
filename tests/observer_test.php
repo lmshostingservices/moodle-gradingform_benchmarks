@@ -20,6 +20,7 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/helper_trait.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(observer::class)]
 /**
  * Zero-grade reopen observer tests (FIX-BM-ZEROGRADE).
  *
@@ -29,7 +30,6 @@ require_once(__DIR__ . '/helper_trait.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \gradingform_benchmarks\observer
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(observer::class)]
 final class observer_test extends \advanced_testcase {
     use helper_trait;
 

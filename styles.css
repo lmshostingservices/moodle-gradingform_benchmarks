@@ -1,7 +1,7 @@
 /**
  * Assignment Benchmarks
  * Premium SaaS Styling for essaygraderai.app
- * 
+ *
  * Design: Linear.app / Stripe-inspired with Inter font
  * Mobile-first responsive design with full-width layouts
  * Features: Bulk paste builder, TGA import from training.gov.au
@@ -90,8 +90,6 @@
 
 /* Group Description (Heading) - Uses Site Primary Color */
 .gradingform_benchmarks .group .description {
-    width: 100% !important;
-    max-width: 100% !important;
     font-size: 1rem;
     font-weight: 600;
     color: var(--primary, var(--gcl-primary));
@@ -99,6 +97,12 @@
     margin-bottom: 0.75rem;
     border-bottom: 1px solid var(--gcl-border);
     display: block;
+}
+
+/* An ID-level :not() raises specificity so these win over theme styles without !important. */
+.gradingform_benchmarks:not(#gradingform-benchmarks) .group .description {
+    width: 100%;
+    max-width: 100%;
 }
 
 /* Boost theme primary color inheritance */
@@ -266,7 +270,6 @@
 .gradingform_benchmarks .group .items .item .remark textarea,
 .gradingform_benchmarks .group > .remark textarea,
 .mform .gradingform_benchmarks .group > .remark textarea {
-    width: 100% !important;
     min-height: 80px;
     padding: 0.625rem 0.875rem;
     border: 1px solid var(--gcl-border);
@@ -277,6 +280,13 @@
     resize: vertical;
     background: var(--gcl-bg);
     transition: border-color var(--gcl-transition-fast), box-shadow var(--gcl-transition-fast);
+}
+
+/* An ID-level :not() raises specificity so these win over theme styles without !important. */
+.gradingform_benchmarks:not(#gradingform-benchmarks) .group .items .item .remark textarea,
+.gradingform_benchmarks:not(#gradingform-benchmarks) .group > .remark textarea,
+.mform:not(#gradingform-benchmarks) .gradingform_benchmarks .group > .remark textarea {
+    width: 100%;
 }
 
 .gradingform_benchmarks .group .items .item .remark textarea:focus,
@@ -296,7 +306,7 @@
     height: 32px;
     border: 1px solid var(--gcl-border);
     background-color: var(--gcl-bg);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3Cline x1='10' y1='11' x2='10' y2='17'/%3E%3Cline x1='14' y1='11' x2='14' y2='17'/%3E%3C/svg%3E");
+    background-image: url([[pix:gradingform_benchmarks|trash]]);
     background-repeat: no-repeat;
     background-position: center;
     background-size: 16px 16px;
@@ -305,14 +315,17 @@
     text-indent: -9999px;
     overflow: hidden;
     opacity: 0.6;
-    transition: opacity var(--gcl-transition-fast), background-color var(--gcl-transition-fast), border-color var(--gcl-transition-fast);
+    transition:
+        opacity var(--gcl-transition-fast),
+        background-color var(--gcl-transition-fast),
+        border-color var(--gcl-transition-fast);
 }
 
 .gradingform_benchmarks .group .items .item .delete input:hover {
     opacity: 1;
     background-color: var(--gcl-error-muted);
     border-color: var(--gcl-error);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3Cline x1='10' y1='11' x2='10' y2='17'/%3E%3Cline x1='14' y1='11' x2='14' y2='17'/%3E%3C/svg%3E");
+    background-image: url([[pix:gradingform_benchmarks|trash-danger]]);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -386,12 +399,12 @@
 }
 
 .gradingform_benchmarks.editor .group .controls .delete input {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3Cline x1='10' y1='11' x2='10' y2='17'/%3E%3Cline x1='14' y1='11' x2='14' y2='17'/%3E%3C/svg%3E");
+    background-image: url([[pix:gradingform_benchmarks|trash]]);
     background-size: 16px 16px;
 }
 
 .gradingform_benchmarks.editor .group .controls .delete input:hover {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3Cline x1='10' y1='11' x2='10' y2='17'/%3E%3Cline x1='14' y1='11' x2='14' y2='17'/%3E%3C/svg%3E");
+    background-image: url([[pix:gradingform_benchmarks|trash-danger]]);
 }
 
 /* Hide invalid move buttons */
@@ -670,8 +683,6 @@
 }
 
 .gradingform_benchmarks_bulkbuilder .bulkbuilder-input {
-    width: 100% !important;
-    max-width: 100% !important;
     min-height: 160px;
     display: block;
     padding: 0.875rem 1rem;
@@ -683,6 +694,12 @@
     background: var(--gcl-bg);
     resize: vertical;
     transition: border-color var(--gcl-transition-fast), box-shadow var(--gcl-transition-fast);
+}
+
+/* An ID-level :not() raises specificity so these win over theme styles without !important. */
+.gradingform_benchmarks_bulkbuilder:not(#gradingform-benchmarks) .bulkbuilder-input {
+    width: 100%;
+    max-width: 100%;
 }
 
 .gradingform_benchmarks_bulkbuilder .bulkbuilder-input:focus {
@@ -921,12 +938,13 @@
         page-break-inside: avoid;
     }
 
-    .gradingform_benchmarks.editor .controls,
-    .gradingform_benchmarks.editor .addgroup,
-    .gradingform_benchmarks.editor .additem,
-    .gradingform_benchmarks_bulkbuilder,
-    .gradingform_benchmarks_tgaimport {
-        display: none !important;
+    /* An ID-level :not() raises specificity so these win over theme styles without !important. */
+    .gradingform_benchmarks.editor:not(#gradingform-benchmarks) .controls,
+    .gradingform_benchmarks.editor:not(#gradingform-benchmarks) .addgroup,
+    .gradingform_benchmarks.editor:not(#gradingform-benchmarks) .additem,
+    .gradingform_benchmarks_bulkbuilder:not(#gradingform-benchmarks),
+    .gradingform_benchmarks_tgaimport:not(#gradingform-benchmarks) {
+        display: none;
     }
 }
 
@@ -1046,15 +1064,21 @@
     padding: 0 1.25rem;
     border-radius: var(--gcl-radius-md);
     transition: all var(--gcl-transition-fast);
-    color: white !important;
-    background: var(--gcl-primary) !important;
-    border: none !important;
     vertical-align: middle;
 }
 
-.gradingform_benchmarks_tgaimport .tga-fetch:hover,
-.gradingform_benchmarks_tgaimport .tga-insert:hover {
-    background: var(--gcl-primary-hover) !important;
+/* An ID-level :not() raises specificity so these win over theme styles without !important. */
+.gradingform_benchmarks_tgaimport:not(#gradingform-benchmarks) .tga-fetch,
+.gradingform_benchmarks_tgaimport:not(#gradingform-benchmarks) .tga-insert {
+    color: white;
+    background: var(--gcl-primary);
+    border: none;
+}
+
+/* An ID-level :not() raises specificity so these win over theme styles without !important. */
+.gradingform_benchmarks_tgaimport:not(#gradingform-benchmarks) .tga-fetch:hover,
+.gradingform_benchmarks_tgaimport:not(#gradingform-benchmarks) .tga-insert:hover {
+    background: var(--gcl-primary-hover);
 }
 
 .gradingform_benchmarks_tgaimport .tga-fetch:disabled,
@@ -1074,8 +1098,9 @@
         align-items: stretch;
     }
 
-    .gradingform_benchmarks_tgaimport .tga-unitcode {
-        width: 100% !important;
+    /* An ID-level :not() raises specificity so these win over theme styles without !important. */
+    .gradingform_benchmarks_tgaimport:not(#gradingform-benchmarks) .tga-unitcode {
+        width: 100%;
     }
 
     .gradingform_benchmarks_tgaimport .tgaimport-options {
