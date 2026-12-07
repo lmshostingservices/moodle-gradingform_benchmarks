@@ -121,8 +121,19 @@ class observer {
             return;
         }
 
-        // Grade is exactly 0, which is below gradepass. Core should have
-        // reopened this but did not. We do it now.
+        // Grade is exactly 0, which is below gradepass. Where core's own check
+        // already sees this as a fail (grade_grade::is_passed() === false), it
+        // reopens the submission itself straight after this event, so adding an
+        // attempt here as well would give the learner two new attempts.
+        $coregradeitem = $assign->get_grade_item();
+        if ($coregradeitem) {
+            $gradegrade = \grade_grade::fetch(['userid' => $studentid, 'itemid' => $coregradeitem->id]);
+            if ($gradegrade && $gradegrade->is_passed($coregradeitem) === false) {
+                return;
+            }
+        }
+
+        // Core does not see the zero as a fail, so it will not reopen. We do it now.
 
         $submission = $assign->get_user_submission($studentid, false);
         if (!$submission) {

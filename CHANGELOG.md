@@ -6,9 +6,11 @@ stylesheet, templates). No changes to features or settings.
 ### Fixed
 - Installs cleanly on PHP 8.4 (Moodle 5.0 and later): two navigation methods declared an implicitly
   nullable parameter, which PHP 8.4 reports as deprecated and Moodle's installer treats as an error.
-- A grade of 0 under "Reopen until pass" now opens the next attempt even when the grade is saved
-  without a form post (for example from the grading panel or a web service). It previously failed
-  with "A required parameter (sesskey) was missing".
+- A grade of 0 under "Reopen until pass" opens exactly one new attempt. On Moodle versions whose own
+  reopen check already treats the 0 as a fail, the plugin added a second attempt on top of Moodle's;
+  it now leaves those to Moodle. Where it does add the attempt itself, that no longer fails with
+  "A required parameter (sesskey) was missing" when the grade is saved without a form post (for
+  example from the grading panel or a web service).
 - The grading panel's per-item points are kept in a valid data-score attribute, and its example
   template data is valid JSON.
 - The editor's delete icons are image files in pix/ instead of inline data: URLs, and the stylesheet
