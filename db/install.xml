@@ -4,7 +4,7 @@
     xsi:noNamespaceSchemaLocation="../../../../../lib/xmldb/xmldb.xsd"
 >
   <TABLES>
-    <TABLE NAME="gradingbench_grp" COMMENT="Contains information for checklist groups">
+    <TABLE NAME="gradingform_benchmarks_grp" COMMENT="Contains information for checklist groups">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="definitionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="grading_definitions id"/>
@@ -16,7 +16,7 @@
         <KEY NAME="definitionid" TYPE="foreign" FIELDS="definitionid" REFTABLE="grading_definitions" REFFIELDS="id" COMMENT="Foreign key on grading_definitions"/>
       </KEYS>
     </TABLE>
-    <TABLE NAME="gradingbench_items" COMMENT="Checklist items">
+    <TABLE NAME="gradingform_benchmarks_items" COMMENT="Checklist items">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="groupid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Checklist group id"/>
@@ -26,10 +26,10 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="groupid" TYPE="foreign" FIELDS="groupid" REFTABLE="gradingbench_grp" REFFIELDS="id" COMMENT="Foreign key on gradingbench_grp"/>
+        <KEY NAME="groupid" TYPE="foreign" FIELDS="groupid" REFTABLE="gradingform_benchmarks_grp" REFFIELDS="id" COMMENT="Foreign key on gradingform_benchmarks_grp"/>
       </KEYS>
     </TABLE>
-    <TABLE NAME="gradingbench_fills" COMMENT="Stores the data of how the checklist is filled by a particular rater">
+    <TABLE NAME="gradingform_benchmarks_fills" COMMENT="Stores the data of how the checklist is filled by a particular rater">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="instanceid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Grading instance id"/>
@@ -42,8 +42,8 @@
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
         <KEY NAME="instanceid" TYPE="foreign" FIELDS="instanceid" REFTABLE="grading_instances" REFFIELDS="id" COMMENT="Foreign key on the instance"/>
-        <KEY NAME="groupid" TYPE="foreign" FIELDS="groupid" REFTABLE="gradingbench_grp" REFFIELDS="id" COMMENT="Foreign key of gradingbench_grp"/>
-        <KEY NAME="itemid" TYPE="foreign" FIELDS="itemid" REFTABLE="gradingbench_items" REFFIELDS="id" COMMENT="Foreign key on gradingbench_items"/>
+        <KEY NAME="groupid" TYPE="foreign" FIELDS="groupid" REFTABLE="gradingform_benchmarks_grp" REFFIELDS="id" COMMENT="Foreign key of gradingform_benchmarks_grp"/>
+        <KEY NAME="itemid" TYPE="foreign" FIELDS="itemid" REFTABLE="gradingform_benchmarks_items" REFFIELDS="id" COMMENT="Foreign key on gradingform_benchmarks_items"/>
       </KEYS>
       <INDEXES>
         <INDEX NAME="instanceid-groupid-itemid" UNIQUE="true" FIELDS="instanceid, groupid, itemid" COMMENT="Index on the instance group and item ids"/>

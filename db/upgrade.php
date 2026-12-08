@@ -29,8 +29,34 @@
  * @return bool
  */
 function xmldb_gradingform_benchmarks_upgrade($oldversion) {
+    global $DB;
+
     if ($oldversion < 2026072300) {
         upgrade_plugin_savepoint(true, 2026072300, 'gradingform', 'benchmarks');
     }
+    if ($oldversion < 2026120800) {
+        // Table names now start with the plugin name, as Moodle requires.
+        // Rename the tables of earlier releases, or create any table that is missing.
+        $dbman = $DB->get_manager();
+        $renames = [
+            'gradingbench_grp' => 'gradingform_benchmarks_grp',
+            'gradingbench_items' => 'gradingform_benchmarks_items',
+            'gradingbench_fills' => 'gradingform_benchmarks_fills',
+        ];
+        foreach ($renames as $oldname => $newname) {
+            $oldtable = new xmldb_table($oldname);
+            $newtable = new xmldb_table($newname);
+            if ($dbman->table_exists($newtable)) {
+                continue;
+            }
+            if ($dbman->table_exists($oldtable)) {
+                $dbman->rename_table($oldtable, $newname);
+            } else {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $newname);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026120800, 'gradingform', 'benchmarks');
+    }
+
     return true;
 }

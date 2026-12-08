@@ -33,7 +33,7 @@ use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 
 /**
- * Privacy provider for gradingbench_fills: the benchmarks marked as achieved and the remarks written.
+ * Privacy provider for gradingform_benchmarks_fills: the benchmarks marked as achieved and the remarks written.
  *
  * The data has two people in it:
  * - The graded user (student). Their data is exported and deleted through the activity, which calls
@@ -60,13 +60,19 @@ class provider implements
      * @return collection
      */
     public static function get_metadata(collection $collection): collection {
-        $collection->add_database_table('gradingbench_fills', [
+        $collection->add_database_table('gradingform_benchmarks_fills', [
             'instanceid' => 'privacy:metadata:instanceid',
             'groupid' => 'privacy:metadata:groupid',
             'itemid' => 'privacy:metadata:itemid',
             'checked' => 'privacy:metadata:checked',
             'remark' => 'privacy:metadata:remark',
         ], 'privacy:metadata:fillssummary');
+        $collection->add_external_location_link('lmslabs', [
+            'siteid' => 'privacy:metadata:lmslabs:siteid',
+        ], 'privacy:metadata:lmslabs');
+        $collection->add_external_location_link('tga', [
+            'unitcode' => 'privacy:metadata:tga:unitcode',
+        ], 'privacy:metadata:tga');
         return $collection;
     }
 
@@ -81,9 +87,9 @@ class provider implements
         global $DB;
         $sql = "SELECT f.id, g.description AS benchmarkgroup, i.definition AS benchmark, i.score,
                        f.checked, f.remark
-                  FROM {gradingbench_fills} f
-                  JOIN {gradingbench_grp} g ON g.id = f.groupid
-             LEFT JOIN {gradingbench_items} i ON i.id = f.itemid
+                  FROM {gradingform_benchmarks_fills} f
+                  JOIN {gradingform_benchmarks_grp} g ON g.id = f.groupid
+             LEFT JOIN {gradingform_benchmarks_items} i ON i.id = f.itemid
                  WHERE f.instanceid = :instanceid
               ORDER BY g.sortorder, i.sortorder";
         $records = $DB->get_records_sql($sql, ['instanceid' => $instanceid]);
@@ -112,7 +118,7 @@ class provider implements
     public static function delete_gradingform_for_instances(array $instanceids) {
         global $DB;
         if ($instanceids) {
-            $DB->delete_records_list('gradingbench_fills', 'instanceid', $instanceids);
+            $DB->delete_records_list('gradingform_benchmarks_fills', 'instanceid', $instanceids);
         }
     }
 
@@ -122,7 +128,7 @@ class provider implements
      * @return string
      */
     private static function fills_sql(): string {
-        return "FROM {gradingbench_fills} f
+        return "FROM {gradingform_benchmarks_fills} f
                 JOIN {grading_instances} gi ON gi.id = f.instanceid
                 JOIN {grading_definitions} gd ON gd.id = gi.definitionid
                 JOIN {grading_areas} ga ON ga.id = gd.areaid
@@ -177,8 +183,8 @@ class provider implements
                 "SELECT f.id, f.instanceid, gi.timemodified, g.description AS benchmarkgroup,
                         i.definition AS benchmark, f.checked, f.remark
                    " . self::fills_sql() . "
-                   JOIN {gradingbench_grp} g ON g.id = f.groupid
-              LEFT JOIN {gradingbench_items} i ON i.id = f.itemid
+                   JOIN {gradingform_benchmarks_grp} g ON g.id = f.groupid
+              LEFT JOIN {gradingform_benchmarks_items} i ON i.id = f.itemid
                   WHERE ctx.id = :contextid AND gi.raterid = :raterid
                ORDER BY f.instanceid, g.sortorder, i.sortorder",
                 ['contextlevel' => CONTEXT_MODULE, 'contextid' => $context->id, 'raterid' => $userid]

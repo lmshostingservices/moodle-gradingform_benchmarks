@@ -27,7 +27,7 @@
  * Teachers define benchmarks, students demonstrate them, assessors check them off.
  *
  * @package    gradingform_benchmarks
- * @copyright  2025 AI Grader (lms-labs.com)
+ * @copyright  2025 LMS Labs
  * @copyright  Based on Open LMS Checklist (2012)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -37,9 +37,9 @@ defined('MOODLE_INTERNAL') || die();
 $string['addgroup'] = 'Add benchmark group';
 $string['alwaysshowdefinition'] = 'Allow students to preview benchmarks before submission (otherwise benchmarks only visible after grading)';
 $string['apicredentials'] = 'API Credentials';
-$string['apicredentials_desc'] = 'Enter your AI Grader credentials to enable plugin unlock verification. These credentials are available from your AI Grader dashboard at lms-labs.com.';
+$string['apicredentials_desc'] = 'Enter your LMS Labs credentials to enable plugin unlock verification. These credentials are available from your LMS Labs dashboard at lms-labs.com.';
 $string['apikey'] = 'API Key';
-$string['apikey_desc'] = 'Your API Key from the AI Grader dashboard.';
+$string['apikey_desc'] = 'Your API Key from the LMS Labs dashboard.';
 $string['backtoediting'] = 'Back to editing';
 $string['benchmarks:editdefinition'] = 'Edit benchmark definitions';
 $string['benchmarks:grade'] = 'Grade using benchmarks';
@@ -111,7 +111,11 @@ $string['privacy:metadata:fillssummary'] = 'The benchmarks marked as achieved fo
 $string['privacy:metadata:groupid'] = 'The benchmark group the record belongs to.';
 $string['privacy:metadata:instanceid'] = 'An identifier relating to a grade in an activity.';
 $string['privacy:metadata:itemid'] = 'The benchmark (item) being assessed; 0 for a remark on the whole group.';
+$string['privacy:metadata:lmslabs'] = 'The plugin asks lms-labs.com whether this site has unlocked it. No user data is sent.';
+$string['privacy:metadata:lmslabs:siteid'] = 'The Site ID and API key that identify this Moodle site at lms-labs.com.';
 $string['privacy:metadata:remark'] = 'The grader\'s remark about the benchmark or group.';
+$string['privacy:metadata:tga'] = 'When a teacher imports a unit of competency, the plugin fetches it from training.gov.au. No user data is sent.';
+$string['privacy:metadata:tga:unitcode'] = 'The unit of competency code the teacher asked for.';
 $string['privacy:raterpath'] = 'Benchmarks results you recorded as a grader';
 $string['regrademessage1'] = 'You are saving changes to benchmarks already used for grading. Indicate if existing grades need review. If set, benchmarks will be hidden from students until items are regraded.';
 $string['regrademessage5'] = 'You are saving significant changes to benchmarks already used for grading. Gradebook values are unchanged, but benchmarks will be hidden from students until items are regraded.';
@@ -123,12 +127,12 @@ $string['savechecklist'] = 'Save benchmarks and make ready';
 $string['savechecklistdraft'] = 'Save as draft';
 $string['scorepostfix'] = '{$a} points';
 $string['settingspage'] = 'Assignment Benchmarks settings';
-$string['settingspagelink'] = 'Enter the AI Grader credentials on the Assignment Benchmarks settings page';
+$string['settingspagelink'] = 'Enter the LMS Labs credentials on the Assignment Benchmarks settings page';
 $string['showitempointseval'] = 'Display points for each benchmark during evaluation';
 $string['showitempointstudent'] = 'Display points for each benchmark to students';
 $string['showremarksstudent'] = 'Show all remarks to students';
 $string['siteid'] = 'Site ID';
-$string['siteid_desc'] = 'Your unique Site ID from the AI Grader dashboard.';
+$string['siteid_desc'] = 'Your unique Site ID from the LMS Labs dashboard.';
 $string['tgaautonumber'] = 'Auto-number items (1, 1.1, 1.2...)';
 $string['tgacredentials'] = 'training.gov.au web service';
 $string['tgacredentials_desc'] = 'Optional. Credentials for the training.gov.au web services, used by "Import from training.gov.au" when a unit cannot be read from its published file. Request web-service access from training.gov.au.';
@@ -153,4 +157,4 @@ $string['unitnotfound'] = 'Unit "{$a}" not found on training.gov.au';
 $string['unitnotfound_invalidcode'] = '"{$a}" is not a valid unit code.';
 $string['unitnotfound_nocredentials'] = 'Unit "{$a}" could not be read from training.gov.au. Ask your site administrator to add the training.gov.au web service credentials on the Assignment Benchmarks settings page.';
 $string['unitnotfound_nosoap'] = 'Unit "{$a}" could not be read from training.gov.au: the PHP SOAP extension is not installed on this server.';
-$string['unlock_required'] = 'This plugin requires 1000 AI credits to unlock. Please visit your AI Grader dashboard at lms-labs.com to unlock this plugin.';
+$string['unlock_required'] = 'This plugin requires 1000 AI credits to unlock. Please visit your LMS Labs dashboard at lms-labs.com to unlock this plugin.';

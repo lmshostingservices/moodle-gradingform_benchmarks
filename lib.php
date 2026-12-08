@@ -100,15 +100,15 @@ class gradingform_benchmarks_controller extends gradingform_controller {
         // Get the list of instances.
         $instances = array_keys($DB->get_records('grading_instances', ['definitionid' => $this->definition->id], '', 'id'));
         // Delete all fillings.
-        $DB->delete_records_list('gradingbench_fills', 'instanceid', $instances);
+        $DB->delete_records_list('gradingform_benchmarks_fills', 'instanceid', $instances);
         // Delete instances.
         $DB->delete_records_list('grading_instances', 'id', $instances);
         // Get the list of groups records.
-        $groups = array_keys($DB->get_records('gradingbench_grp', ['definitionid' => $this->definition->id], '', 'id'));
+        $groups = array_keys($DB->get_records('gradingform_benchmarks_grp', ['definitionid' => $this->definition->id], '', 'id'));
         // Delete checklist items items.
-        $DB->delete_records_list('gradingbench_items', 'groupid', $groups);
+        $DB->delete_records_list('gradingform_benchmarks_items', 'groupid', $groups);
         // Delete groups.
-        $DB->delete_records_list('gradingbench_grp', 'id', $groups);
+        $DB->delete_records_list('gradingform_benchmarks_grp', 'id', $groups);
     }
 
     /**
@@ -297,7 +297,7 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                     }
                 }
                 if ($doupdate) {
-                    $id = $DB->insert_record('gradingbench_grp', $data);
+                    $id = $DB->insert_record('gradingform_benchmarks_grp', $data);
                 }
                 $haschanges[5] = true;
             } else {
@@ -315,7 +315,7 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                     // Update only if something is changed.
                     $data['id'] = $id;
                     if ($doupdate) {
-                        $DB->update_record('gradingbench_grp', $data);
+                        $DB->update_record('gradingform_benchmarks_grp', $data);
                     }
                     $haschanges[1] = true;
                 }
@@ -326,7 +326,7 @@ class gradingform_benchmarks_controller extends gradingform_controller {
 
                     if (!array_key_exists($itemid, $itemsdata)) {
                         if ($doupdate) {
-                            $DB->delete_records('gradingbench_items', ['id' => $itemid]);
+                            $DB->delete_records('gradingform_benchmarks_items', ['id' => $itemid]);
                         }
                         $haschanges[4] = true;
                     }
@@ -352,7 +352,7 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                         }
                     }
                     if ($doupdate) {
-                        $itemid = $DB->insert_record('gradingbench_items', $data);
+                        $itemid = $DB->insert_record('gradingform_benchmarks_items', $data);
                     }
 
                     // Additional item means that maximum group score will change.
@@ -372,7 +372,7 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                         // Update only if something is changed.
                         $data['id'] = $itemid;
                         if ($doupdate) {
-                            $DB->update_record('gradingbench_items', $data);
+                            $DB->update_record('gradingform_benchmarks_items', $data);
                         }
                         if (isset($data['score'])) {
                             $haschanges[3] = true;
@@ -386,8 +386,8 @@ class gradingform_benchmarks_controller extends gradingform_controller {
         foreach (array_keys($currentgroups) as $id) {
             if (!array_key_exists($id, $newgroups)) {
                 if ($doupdate) {
-                    $DB->delete_records('gradingbench_grp', ['id' => $id]);
-                    $DB->delete_records('gradingbench_items', ['groupid' => $id]);
+                    $DB->delete_records('gradingform_benchmarks_grp', ['id' => $id]);
+                    $DB->delete_records('gradingform_benchmarks_items', ['groupid' => $id]);
                 }
                 $haschanges[3] = true;
             }
@@ -539,8 +539,8 @@ class gradingform_benchmarks_controller extends gradingform_controller {
                        clg.id AS clgid, clg.sortorder AS clgsortorder, clg.description AS clgdescription,
                        cli.id AS cliid, cli.score AS cliscore, cli.sortorder AS clisortorder, cli.definition AS clidefinition
                   FROM {grading_definitions} gd
-             LEFT JOIN {gradingbench_grp} clg ON (clg.definitionid = gd.id)
-             LEFT JOIN {gradingbench_items} cli ON (cli.groupid = clg.id)
+             LEFT JOIN {gradingform_benchmarks_grp} clg ON (clg.definitionid = gd.id)
+             LEFT JOIN {gradingform_benchmarks_items} cli ON (cli.groupid = clg.id)
                  WHERE gd.areaid = :areaid AND gd.method = :method
               ORDER BY clg.sortorder, cli.sortorder";
         $params = ['areaid' => $this->areaid, 'method' => $this->get_method_name()];
@@ -621,8 +621,8 @@ class gradingform_benchmarks_controller extends gradingform_controller {
      * @return string
      */
     public static function sql_search_from_tables($gdid) {
-        return " LEFT JOIN {gradingbench_grp} clg ON (clg.definitionid = $gdid)
-                 LEFT JOIN {gradingbench_items} cli ON (cli.groupid = clg.id)";
+        return " LEFT JOIN {gradingform_benchmarks_grp} clg ON (clg.definitionid = $gdid)
+                 LEFT JOIN {gradingform_benchmarks_items} cli ON (cli.groupid = clg.id)";
     }
 
     /**
@@ -758,7 +758,7 @@ class gradingform_benchmarks_instance extends gradingform_instance { // phpcs:ig
         global $DB;
 
         parent::cancel();
-        $DB->delete_records('gradingbench_fills', ['instanceid' => $this->get_id()]);
+        $DB->delete_records('gradingform_benchmarks_fills', ['instanceid' => $this->get_id()]);
     }
 
     /**
@@ -783,7 +783,7 @@ class gradingform_benchmarks_instance extends gradingform_instance { // phpcs:ig
                     'remark' => $record['remark'],
                     'remarkformat' => $record['remarkformat'],
                 ];
-                $DB->insert_record('gradingbench_fills', $params);
+                $DB->insert_record('gradingform_benchmarks_fills', $params);
             }
         }
         return $instanceid;
@@ -799,7 +799,7 @@ class gradingform_benchmarks_instance extends gradingform_instance { // phpcs:ig
         global $DB;
 
         if ($this->checklist === null || $force) {
-            $records = $DB->get_records('gradingbench_fills', ['instanceid' => $this->get_id()]);
+            $records = $DB->get_records('gradingform_benchmarks_fills', ['instanceid' => $this->get_id()]);
             $this->checklist = ['groups' => []];
             foreach ($records as $record) {
                 if (empty($this->checklist['groups'][$record->groupid])) {
@@ -844,7 +844,7 @@ class gradingform_benchmarks_instance extends gradingform_instance { // phpcs:ig
                     if (isset($record['remark'])) {
                         $newrecord['remark'] = clean_param($record['remark'], PARAM_TEXT);
                     }
-                    $DB->insert_record('gradingbench_fills', $newrecord);
+                    $DB->insert_record('gradingform_benchmarks_fills', $newrecord);
                 } else {
                     $newrecord = ['id' => $currentgrade['groups'][$groupid]['items'][$itemid]['id']];
                     foreach (['remark'/*, 'remarkformat' TODO */] as $key) {
@@ -862,7 +862,7 @@ class gradingform_benchmarks_instance extends gradingform_instance { // phpcs:ig
                         $newrecord['checked'] = 0;
                     }
                     if (count($newrecord) > 1) {
-                        $DB->update_record('gradingbench_fills', $newrecord);
+                        $DB->update_record('gradingform_benchmarks_fills', $newrecord);
                     }
                 }
             }
@@ -876,7 +876,7 @@ class gradingform_benchmarks_instance extends gradingform_instance { // phpcs:ig
                     empty($data['groups'][$groupid]['items'][$itemid]['id'])
                     &&  empty($data['groups'][$groupid]['items'][$itemid]['remark'])
                 ) {
-                    $DB->delete_records('gradingbench_fills', ['id' => $record['id']]);
+                    $DB->delete_records('gradingform_benchmarks_fills', ['id' => $record['id']]);
                 }
             }
         }

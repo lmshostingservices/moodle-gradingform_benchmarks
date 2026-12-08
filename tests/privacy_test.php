@@ -40,7 +40,7 @@ final class privacy_test extends \core_privacy\tests\provider_testcase {
      */
     public function test_metadata(): void {
         $collection = privacy\provider::get_metadata(new \core_privacy\local\metadata\collection('gradingform_benchmarks'));
-        $this->assertSame('gradingbench_fills', $collection->get_collection()[0]->get_name());
+        $this->assertSame('gradingform_benchmarks_fills', $collection->get_collection()[0]->get_name());
     }
 
     /**
@@ -68,7 +68,7 @@ final class privacy_test extends \core_privacy\tests\provider_testcase {
         $this->assertStringStartsWith('Remark', $data->benchmarks[0]->remark);
 
         privacy\provider::delete_gradingform_for_instances([(int) $instance->id]);
-        $this->assertFalse($DB->record_exists('gradingbench_fills', ['instanceid' => $instance->id]));
+        $this->assertFalse($DB->record_exists('gradingform_benchmarks_fills', ['instanceid' => $instance->id]));
     }
 
     /**
@@ -103,7 +103,7 @@ final class privacy_test extends \core_privacy\tests\provider_testcase {
         $this->assertCount(3, $data->benchmarks);
         $this->assertStringStartsWith('Remark', $data->benchmarks[0]->remark);
 
-        $count = fn() => $DB->count_records_sql('SELECT COUNT(1) FROM {gradingbench_fills}');
+        $count = fn() => $DB->count_records_sql('SELECT COUNT(1) FROM {gradingform_benchmarks_fills}');
         $before = $count();
         privacy\provider::delete_data_for_user($approved);
         privacy\provider::delete_data_for_users(

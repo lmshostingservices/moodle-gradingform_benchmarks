@@ -81,7 +81,7 @@ class restore_gradingform_benchmarks_plugin extends restore_gradingform_plugin {
         $oldid = $data->id;
         $data->definitionid = $this->get_new_parentid('grading_definition');
 
-        $newid = $DB->insert_record('gradingbench_grp', $data);
+        $newid = $DB->insert_record('gradingform_benchmarks_grp', $data);
         $this->set_mapping('gradingform_benchmarks_group', $oldid, $newid);
     }
 
@@ -97,7 +97,7 @@ class restore_gradingform_benchmarks_plugin extends restore_gradingform_plugin {
         $oldid = $data->id;
         $data->groupid = $this->get_new_parentid('gradingform_benchmarks_group');
 
-        $newid = $DB->insert_record('gradingbench_items', $data);
+        $newid = $DB->insert_record('gradingform_benchmarks_items', $data);
         $this->set_mapping('gradingform_benchmarks_item', $oldid, $newid);
     }
 
@@ -114,6 +114,6 @@ class restore_gradingform_benchmarks_plugin extends restore_gradingform_plugin {
         $data->groupid = $this->get_mappingid('gradingform_benchmarks_group', $data->groupid);
         $data->itemid = $this->get_mappingid('gradingform_benchmarks_item', $data->itemid);
 
-        $DB->insert_record('gradingbench_fills', $data);
+        $DB->insert_record('gradingform_benchmarks_fills', $data);
     }
 }

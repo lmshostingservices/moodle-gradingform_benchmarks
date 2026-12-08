@@ -28,7 +28,7 @@
  * commits its transaction so we can read the final grade state.
  *
  * @package    gradingform_benchmarks
- * @copyright  2026 EssayGraderAI
+ * @copyright  2026 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

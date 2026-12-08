@@ -18,7 +18,7 @@
  * Plugin capabilities for gradingform_benchmarks
  *
  * @package    gradingform_benchmarks
- * @copyright  2025 AI Grader (lms-labs.com)
+ * @copyright  2025 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

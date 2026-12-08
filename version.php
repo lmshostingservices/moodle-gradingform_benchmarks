@@ -26,14 +26,14 @@
 //
 // Assignment Benchmarks
 // Enhanced grading method with TGA integration for lms-labs.com
-// Based on the standard gradingform_benchmarks plugin with bulk paste and training.gov.au import.
+// Based on the Open LMS Checklist grading method, with bulk paste and training.gov.au import.
 
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'gradingform_benchmarks';
 
 // Version above official plugin to prevent Moodle "updates".
-$plugin->version   = 2026120700; // Released 7 December 2026 as 1.2.43.
+$plugin->version   = 2026120800; // Released 8 December 2026 as 1.2.44.
 
 // Minimum Moodle version required: 4.2 (the grading panel web services use the core_external API).
 $plugin->requires  = 2023042400;
@@ -42,4 +42,4 @@ $plugin->requires  = 2023042400;
 $plugin->supported = [402, 503];
 
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.2.43';
+$plugin->release   = '1.2.44';
