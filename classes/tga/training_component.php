@@ -35,7 +35,7 @@ namespace gradingform_benchmarks\tga;
  *   performanceEvidence => [string], knowledgeEvidence => [string], assessmentConditions => [string].
  *
  * @package    gradingform_benchmarks
- * @copyright  2025 AI Grader <support@lmshostingservices.com>
+ * @copyright  2025 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class training_component {

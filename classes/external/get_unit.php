@@ -28,7 +28,7 @@ use core_external\external_value;
  * Only users who can manage grading forms may call it (it makes outbound requests to TGA).
  *
  * @package    gradingform_benchmarks
- * @copyright  2025 AI Grader <support@lmshostingservices.com>
+ * @copyright  2025 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class get_unit extends external_api {

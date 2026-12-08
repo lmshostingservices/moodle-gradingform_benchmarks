@@ -71,12 +71,12 @@ class backup_gradingform_benchmarks_plugin extends backup_gradingform_plugin {
         // Set sources to populate the data.
 
         $group->set_source_table(
-            'gradingbench_grp',
+            'gradingform_benchmarks_grp',
             ['definitionid' => backup::VAR_PARENTID]
         );
 
         $item->set_source_table(
-            'gradingbench_items',
+            'gradingform_benchmarks_items',
             ['groupid' => backup::VAR_PARENTID]
         );
 
@@ -113,7 +113,7 @@ class backup_gradingform_benchmarks_plugin extends backup_gradingform_plugin {
         // Set sources to populate the data.
 
         $filling->set_source_table(
-            'gradingbench_fills',
+            'gradingform_benchmarks_fills',
             ['instanceid' => backup::VAR_PARENTID]
         );
 

@@ -1,3 +1,12 @@
+## [v1.2.44] - 2026-12-08
+
+### Changed
+- Database tables are renamed to start with the plugin name (gradingform_benchmarks_grp, _items, _fills), as Moodle requires. Upgrading renames the existing tables in place, so no grading data is lost.
+- The tables are now defined in db/install.xml, so Moodle creates them on install and removes them on uninstall.
+- Privacy: lms-labs.com (unlock check) and training.gov.au (unit import) are declared as outside services. Neither receives user data.
+- Settings help, the unlock message and file headers say LMS Labs instead of an old product name.
+- README: what the plugin does, privacy and outside services, credit to the Open LMS Checklist grading method.
+
 ## [v1.2.43] - 2026-12-07
 
 Code-quality release: passes Moodle's plugin checks (coding style, documentation comments,
